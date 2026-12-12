@@ -63,10 +63,9 @@ const routes: RouteObject[] = [
     },
 ];
 
-// This project is lightweight until now,
-// so the hydration time is short.
-// Thus we setup the `HydrateFallback` to an empty element
-// to avoiding the flash screen.
+// This project is lightweight until now, the hydration is fast.
+// So we setup the `HydrateFallback` to an empty element
+// to avoiding the UI flicker.
 export const router = createBrowserRouter([
     {
         path: "/",
