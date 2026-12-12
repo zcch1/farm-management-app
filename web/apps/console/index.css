@@ -2,10 +2,14 @@
     --color-bg: #f6f6f6;
     --color-widget-bg: #ffffff;
     --color-fg: #1f1f1f;
+    --color-gray: #606060;
 
     --gap: 10px;
     --round-sm: 10px;
     --round-lg: 20px;
+
+    --fs-sm: 12px;
+    --fs-md: 14px;
 }
 
 #root {
@@ -13,7 +17,7 @@
 }
 
 * {
-    font-size: 14px;
+    font-size: var(--fs-md);
 }
 body {
     margin: 0;

@@ -4,7 +4,6 @@ import { create } from "zustand";
 
 type UserState = {
     user: User | null;
-    initialized: boolean;
 };
 
 type UserActions = {
@@ -12,14 +11,9 @@ type UserActions = {
     clearUser: () => void;
 };
 
-const initialState: UserState = {
-    user: null,
-    initialized: false,
-};
-
 export const useUserStore = create<UserState & UserActions>((set) => ({
-    ...initialState,
+    user: null,
 
-    setUser: (user: User) => set((state) => ({ ...user, ...state })),
-    clearUser: () => set((state) => ({ ...initialState, ...state })),
+    setUser: (user: User) => set(() => ({ user })),
+    clearUser: () => set(() => ({ user: null })),
 }));
