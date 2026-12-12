@@ -19,6 +19,7 @@ export default function Layout() {
 }
 
 const AVATAR_URI = "https://assets.devcham.xyz/avatar-foreigner.png";
+const LOGO_URI = "https://assets.devcham.xyz/farmap-logo-white.jpeg";
 
 function Sidebar() {
     const navigate = useNavigate();
@@ -28,8 +29,7 @@ function Sidebar() {
         <section className={styles["sidebar"]}>
             <section className={styles["nav"]}>
                 <header>
-                    <span>Icon</span>
-                    <span>open</span>
+                    <img src={LOGO_URI} />
                 </header>
 
                 <ul>

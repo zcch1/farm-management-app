@@ -32,3 +32,8 @@ button {
     border-radius: 0;
     border: 1px solid silver;
 }
+
+svg {
+    width: var(--i-size);
+    height: var(--i-size);
+}
