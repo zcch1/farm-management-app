@@ -10,9 +10,12 @@ import LoginPage from "@/pages/auth/LoginPage";
 import NotFoundPage from "@/pages/not-found/NotFoundPage";
 import { checkAuth, checkGuest } from "./loaders";
 
+import { LayoutDashboard, UserGroup, UserPen } from "lucide-react";
+
 type AppHandle = {
     nav: string;
     label: string;
+    icon: React.ReactNode;
 };
 type AppRouteObject = RouteObject & {
     handle: AppHandle;
@@ -25,6 +28,7 @@ export const appRoutes: AppRouteObject[] = [
         handle: {
             nav: "/",
             label: "Dashboard",
+            icon: <LayoutDashboard />,
         },
     },
     {
@@ -33,6 +37,7 @@ export const appRoutes: AppRouteObject[] = [
         handle: {
             nav: "/organization",
             label: "Organization",
+            icon: <UserGroup />,
         },
     },
     {
@@ -41,6 +46,7 @@ export const appRoutes: AppRouteObject[] = [
         handle: {
             nav: "/user",
             label: "User",
+            icon: <UserPen />,
         },
     },
 ];

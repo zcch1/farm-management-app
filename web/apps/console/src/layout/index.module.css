@@ -10,20 +10,28 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+
     padding: var(--gap);
-    background-color: var(--color-widget-bg);
     border-radius: var(--round-lg);
+
+    background-color: var(--color-widget-bg);
 
     .navlink,
     button {
-        text-decoration: none;
+        display: flex;
+        flex-direction: row;
+        gap: var(--gap);
+        align-items: center;
+
         padding: var(--gap) 20px;
         border: none;
         border-radius: var(--round-sm);
+
         color: var(--color-fg);
         background-color: var(--color-widget-bg);
         cursor: pointer;
-        text-align: start;
+
+        text-decoration: none;
     }
     .navlink:hover,
     button:hover {
@@ -39,6 +47,12 @@
         flex-direction: column;
         gap: var(--gap);
     }
+
+    .navlink > svg,
+    footer svg {
+        width: var(--i-size);
+        height: var(--i-size);
+    }
 }
 
 .nav {
@@ -47,11 +61,12 @@
     gap: calc(4 * var(--gap));
 
     > ul {
-        margin: 0;
-        padding: 0;
         display: flex;
         flex-direction: column;
         gap: var(--gap);
+
+        margin: 0;
+        padding: 0;
     }
 }
 .nav > header {
@@ -65,14 +80,16 @@
     flex-direction: row;
     align-items: flex-end;
     gap: var(--gap);
+
     padding: 0 var(--gap);
 
     > img {
         width: 40px;
         height: 40px;
         border-radius: var(--round-sm);
-        cursor: pointer;
+
         background-color: var(--color-bg);
+        cursor: pointer;
     }
 
     > .info {

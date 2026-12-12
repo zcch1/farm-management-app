@@ -4,6 +4,7 @@ import { appRoutes } from "@/routes";
 import styles from "./index.module.css";
 import service from "@web/service";
 import { useUserStore } from "@/stores/auth";
+import { SquareArrowRightExit } from "lucide-react";
 
 export default function Layout() {
     return (
@@ -39,6 +40,7 @@ function Sidebar() {
                             className={({ isActive }) =>
                                 [styles["navlink"], isActive ? styles["active"] : ""].join(" ")
                             }>
+                            {r.handle.icon}
                             <span>{r.handle.label}</span>
                         </NavLink>
                     ))}
@@ -68,7 +70,8 @@ function Sidebar() {
                             })
                             .then(() => navigate("/login"));
                     }}>
-                    Log Out
+                    <SquareArrowRightExit />
+                    <span>Sign Out</span>
                 </button>
             </footer>
         </section>
