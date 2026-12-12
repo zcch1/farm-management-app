@@ -107,3 +107,51 @@
         }
     }
 }
+
+@media screen and (max-width: 800px) {
+    .sidebar .navlink > span,
+    .sidebar footer .info,
+    .sidebar footer button > span {
+        display: none;
+    }
+
+    .sidebar header > img {
+        width: 30px;
+        object-fit: cover;
+        object-position: left top;
+    }
+
+    .sidebar header {
+        padding: var(--gap) 0;
+        justify-content: center;
+    }
+    .sidebar .navlink,
+    .sidebar footer button {
+        padding: var(--gap);
+    }
+    .sidebar footer .profile {
+        padding: 0;
+    }
+
+    .sidebar:hover .navlink > span,
+    .sidebar:hover footer .info,
+    .sidebar:hover footer button > span {
+        display: flex;
+    }
+
+    .sidebar:hover header > img {
+        width: unset;
+    }
+
+    .sidebar:hover header {
+        padding: var(--gap);
+        justify-content: flex-start;
+    }
+    .sidebar:hover .navlink,
+    .sidebar:hover footer button {
+        padding: var(--gap) 20px;
+    }
+    .sidebar:hover footer .profile {
+        padding: 0 var(--gap);
+    }
+}
