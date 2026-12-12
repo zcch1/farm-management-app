@@ -8,6 +8,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.example.server.organization.OrganizationRepository;
 import com.example.server.user.model.User;
 import com.example.server.user.model.dto.RequestCreateUser;
 import com.example.server.user.model.dto.RequestPatchPassword;
@@ -18,16 +19,32 @@ import com.example.server.utils.RandomId;
 @Service
 public class UserService {
     private final UserRepository repo;
+    private final OrganizationRepository orgRepo;
     private final PasswordEncoder passwordEncoder;
 
-    public UserService(UserRepository repo, PasswordEncoder passwordEncoder) {
+    public UserService(
+        UserRepository repo,
+        OrganizationRepository orgRepo,
+        PasswordEncoder passwordEncoder
+    ) {
         this.repo = repo;
+        this.orgRepo = orgRepo;
         this.passwordEncoder = passwordEncoder;
     }
 
     // PERF: the service layer should only response entities?
     // Or DTO is also okay?
+
+    // Query the organization before inserting to validate
+    // the existance of the organization.
+    // NOTE: it's unnecessary to optmize the single one more
+    // query, because pg CTE introduces too much complexity.
     public ResponseUser create(RequestCreateUser body)  {
+        var org = orgRepo.selectById(body.organizationId());
+        if (org == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+
         var uid = RandomId.get16();
         var newUser = new User(
             uid,

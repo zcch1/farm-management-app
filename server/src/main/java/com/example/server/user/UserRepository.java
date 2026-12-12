@@ -18,9 +18,6 @@ public interface UserRepository {
         )
         SELECT
             #{id}, #{organizationId}, #{email}, #{password}, #{name}, #{role}::user_role
-        WHERE EXISTS (
-            SELECT 1 FROM organizations WHERE id = #{organizationId}
-        )
         ON CONFLICT (email) WHERE deleted_at IS NULL DO NOTHING
         RETURNING id, organization_id, email, name, role, created_at
         </script>
