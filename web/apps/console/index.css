@@ -1,10 +1,24 @@
+:root {
+    --color-bg: #f6f6f6;
+    --color-widget-bg: #ffffff;
+    --color-fg: #1f1f1f;
+
+    --gap: 10px;
+    --round-sm: 10px;
+    --round-lg: 20px;
+}
+
 #root {
     height: 100vh;
 }
 
+* {
+    font-size: 14px;
+}
 body {
     margin: 0;
     font-family: sans-serif;
+    background-color: var(--color-bg);
 }
 
 input,

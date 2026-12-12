@@ -9,32 +9,46 @@ export default function Layout() {
 
     return (
         <main className={styles["layout_main"]}>
-            <section className={styles["nav"]}>
-                <ul>
-                    {appRoutes.map((r) => (
-                        <li key={r.handle.nav}>
-                            <NavLink to={r.handle.nav}>{r.handle.label}</NavLink>
-                        </li>
-                    ))}
-                </ul>
+            <div className={styles["nav"]}>
+                <section className={styles["nav_group"]}>
+                    <header>
+                        <span>Icon</span>
+                        <span>open</span>
+                    </header>
 
-                {/* TODO: used to test log out here. */}
-                <button
-                    onClick={() => {
-                        service
-                            .post("/api/auth/logout", {
-                                kind: "empty",
-                            })
-                            .then(() => navigate("/login"));
-                    }}
-                >
-                    Log Out
-                </button>
-            </section>
+                    <ul>
+                        {appRoutes.map((r) => (
+                            <NavLink
+                                key={r.handle.nav}
+                                to={r.handle.nav}
+                                className={({ isActive }) =>
+                                    [styles["navlink"], isActive ? styles["active"] : ""].join(" ")
+                                }>
+                                <span>{r.handle.label}</span>
+                            </NavLink>
+                        ))}
+                    </ul>
+                </section>
 
-            <section>
+                <section className={styles["profile"]}>
+                    <span>profile</span>
+
+                    <button
+                        onClick={() => {
+                            service
+                                .post("/api/auth/logout", {
+                                    kind: "empty",
+                                })
+                                .then(() => navigate("/login"));
+                        }}>
+                        Log Out
+                    </button>
+                </section>
+            </div>
+
+            <footer>
                 <Outlet />
-            </section>
+            </footer>
         </main>
     );
 }
