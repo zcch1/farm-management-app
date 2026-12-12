@@ -25,6 +25,8 @@ function Sidebar() {
     const navigate = useNavigate();
     const user = useUserStore((state) => state.user);
 
+    const clearUser = useUserStore((state) => state.clearUser);
+
     return (
         <section className={styles["sidebar"]}>
             <section className={styles["nav"]}>
@@ -68,7 +70,10 @@ function Sidebar() {
                             .post("/api/auth/logout", {
                                 kind: "empty",
                             })
-                            .then(() => navigate("/login"));
+                            .finally(() => {
+                                clearUser();
+                                navigate("/login");
+                            });
                     }}>
                     <SquareArrowRightExit />
                     <span>Sign Out</span>
