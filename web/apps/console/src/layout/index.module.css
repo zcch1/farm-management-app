@@ -4,6 +4,11 @@
     gap: 10px;
     padding: var(--gap);
     height: calc(100% - 2 * var(--gap));
+
+    > section:last-child {
+        width: 100%;
+        min-width: 0;
+    }
 }
 
 .sidebar {

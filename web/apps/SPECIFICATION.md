@@ -2,7 +2,7 @@
 
 I would like trying hard to follow these specifications, but sometimes I may forget.
 
-1. typescript import should be grouped by `Types, Third Party Libs, Monorepo Pacakges, Styles` and split with an empty line. For example:
+1. typescript import should be grouped by `Types, Third Party Libs, Monorepo Pacakges, Normal Packages, Styles` and split with an empty line. For example:
 
 ```typescript
 import type { RequestAuthLogin } from "@web/service/dtos/auth";

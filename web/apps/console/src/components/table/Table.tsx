@@ -1,0 +1,129 @@
+import { useEffect, useRef } from "react";
+import styles from "./index.module.css";
+
+// Table types including columns and rows.
+type ColumnDef<T extends RowBaseType, K extends string = never> = {
+    key: (keyof T & string) | K;
+    width?: number;
+    head: () => React.ReactNode;
+    body: (row: T) => React.ReactNode;
+};
+type RowBaseType = {
+    id: string;
+};
+
+export type Columns<T extends RowBaseType, K extends string = never> = ColumnDef<T, K>[];
+
+// Component property type.
+type Props<T extends RowBaseType, K extends string = never> = {
+    cols: Columns<T, K>;
+    rows: T[];
+
+    loading?: boolean;
+    loadingFallback?: React.ReactNode;
+    emptyFallback?: React.ReactNode;
+
+    selectable?: boolean;
+    selectedIds?: Set<T["id"]>;
+    onSelectionChange?: (ids: Set<string>) => void;
+};
+
+// Constants.
+const DEFAULT_COLUMN_WIDTH = 80;
+const CHECKBOX_WIDTH = 13;
+
+export default function Table<T extends RowBaseType, K extends string = never>(props: Props<T, K>) {
+    const rowSize = props.rows.length;
+    const idsSize = props.selectedIds?.size ?? 0;
+
+    // Head checkbox status, including on/off/indeterminate.
+    const allChecked = rowSize > 0 && rowSize === idsSize;
+    const someChecked = idsSize > 0 && !allChecked;
+
+    const headCheckboxRef = useRef<HTMLInputElement>(null);
+    useEffect(() => {
+        if (!headCheckboxRef.current) return;
+        headCheckboxRef.current.indeterminate = someChecked;
+    }, [someChecked]);
+
+    // Checkbox for head and table body items.
+    const renderHeadCheckbox = () => (
+        <th>
+            <input
+                ref={headCheckboxRef}
+                type="checkbox"
+                checked={allChecked}
+                onChange={() => {
+                    if (allChecked) {
+                        props.onSelectionChange?.(new Set());
+                        return;
+                    }
+                    props.onSelectionChange?.(new Set(props.rows.map((r) => r.id)));
+                }}
+            />
+        </th>
+    );
+    const renderItemCheckbox = (id: RowBaseType["id"]) => (
+        <td>
+            <input
+                type="checkbox"
+                checked={props.selectedIds?.has(id)}
+                onChange={() => {
+                    if (!props.selectedIds || !props.onSelectionChange) return;
+                    const next = new Set(props.selectedIds);
+                    next.has(id) ? next.delete(id) : next.add(id);
+                    props.onSelectionChange(next);
+                }}
+            />
+        </td>
+    );
+
+    // Calculate the minimum width of the table,
+    // make the table scrollable
+    // when the screen width is smaller than that,
+    const minWidth = props.cols.reduce((acc, cur) => acc + (cur.width ?? DEFAULT_COLUMN_WIDTH), 0);
+
+    return (
+        <div className={styles["table"]}>
+            <table style={{ minWidth }}>
+                {/** `<colgroup />` is used for manage the width and column styles in table. */}
+                <colgroup>
+                    {props.selectable && <col style={{ width: CHECKBOX_WIDTH }} />}
+                    {props.cols.map((c) => (
+                        <col key={c.key} style={{ width: c.width ?? DEFAULT_COLUMN_WIDTH }} />
+                    ))}
+                </colgroup>
+
+                <thead>
+                    <tr>
+                        {props.selectable && renderHeadCheckbox()}
+                        {props.cols.map((c) => (
+                            <th key={c.key}>
+                                <div className={styles["th_content"]}>{c.head()}</div>
+                            </th>
+                        ))}
+                    </tr>
+                </thead>
+
+                {!props?.loading && (
+                    <tbody>
+                        {props.rows.map((r) => (
+                            <tr key={r.id}>
+                                {props.selectable && renderItemCheckbox(r.id)}
+                                {props.cols.map((c) => (
+                                    <td key={c.key}>
+                                        <div className={styles["td_content"]}>{c.body(r)}</div>
+                                    </td>
+                                ))}
+                            </tr>
+                        ))}
+                    </tbody>
+                )}
+            </table>
+
+            {props.loading && props.loadingFallback && props.loadingFallback}
+
+            {!props.loading && rowSize === 0 && props.emptyFallback}
+        </div>
+    );
+}

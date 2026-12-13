@@ -58,6 +58,7 @@ function Sidebar() {
                             // Or do some other things.
                         }}
                     />
+                    {/** TODO: hide the username and email with elipsis */}
                     <div className={styles["info"]}>
                         <span>{user?.name ?? "--"}</span>
                         <span>{user?.email ?? "--"}</span>

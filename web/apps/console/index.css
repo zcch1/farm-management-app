@@ -18,15 +18,17 @@
     height: 100vh;
 }
 
-* {
+button {
     font-size: var(--fs-md);
 }
 body {
     margin: 0;
     font-family: sans-serif;
+    font-size: var(--fs-md);
     background-color: var(--color-bg);
 }
 
+/** Initializations */
 input,
 button {
     border-radius: 0;
@@ -36,4 +38,13 @@ button {
 svg {
     width: var(--i-size);
     height: var(--i-size);
+}
+
+table {
+    border-collapse: collapse;
+}
+
+th,
+td {
+    text-align: start;
 }
