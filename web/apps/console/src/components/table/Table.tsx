@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
-import styles from "./index.module.css";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import styles from "./index.module.css";
 
 // Table types including columns and rows.
 type ColumnDef<T extends RowBaseType, K extends string = never> = {
@@ -19,6 +19,7 @@ export type Columns<T extends RowBaseType, K extends string = never> = ColumnDef
 type Props<T extends RowBaseType, K extends string = never> = {
     cols: Columns<T, K>;
     rows: T[];
+    totalItem: number;
 
     page: number;
     totalPage: number;
@@ -34,9 +35,8 @@ type Props<T extends RowBaseType, K extends string = never> = {
     onSelectionChange?: (ids: Set<string>) => void;
 };
 
-// Constants.
 const DEFAULT_COLUMN_WIDTH = 80;
-const CHECKBOX_WIDTH = 13;
+const CHECKBOX_WIDTH = 13 + 10;
 
 export default function Table<T extends RowBaseType, K extends string = never>(props: Props<T, K>) {
     const rowSize = props.rows.length;
@@ -52,7 +52,16 @@ export default function Table<T extends RowBaseType, K extends string = never>(p
         headCheckboxRef.current.indeterminate = someChecked;
     }, [someChecked]);
 
+    // Layouts.
     // Checkbox for head and table body items.
+    const renderColgroup = () => (
+        <colgroup>
+            {props.selectable && <col style={{ width: CHECKBOX_WIDTH }} />}
+            {props.cols.map((c) => (
+                <col key={c.key} style={{ width: c.width ?? DEFAULT_COLUMN_WIDTH }} />
+            ))}
+        </colgroup>
+    );
     const renderHeadCheckbox = () => (
         <th>
             <input
@@ -87,7 +96,10 @@ export default function Table<T extends RowBaseType, K extends string = never>(p
     // Calculate the minimum width of the table,
     // make the table scrollable
     // when the screen width is smaller than that,
-    const minWidth = props.cols.reduce((acc, cur) => acc + (cur.width ?? DEFAULT_COLUMN_WIDTH), 0);
+    const totalWidth = props.cols.reduce(
+        (acc, cur) => acc + (cur.width ?? DEFAULT_COLUMN_WIDTH),
+        0,
+    );
 
     // Render the footer.
     // Selected rows count.
@@ -104,14 +116,9 @@ export default function Table<T extends RowBaseType, K extends string = never>(p
     return (
         <div className={styles["container"]}>
             <div className={styles["table"]}>
-                <table style={{ minWidth }}>
+                <table style={{ minWidth: totalWidth }}>
                     {/** `<colgroup />` is used for manage the width and column styles in table. */}
-                    <colgroup>
-                        {props.selectable && <col style={{ width: CHECKBOX_WIDTH }} />}
-                        {props.cols.map((c) => (
-                            <col key={c.key} style={{ width: c.width ?? DEFAULT_COLUMN_WIDTH }} />
-                        ))}
-                    </colgroup>
+                    {renderColgroup()}
 
                     <thead>
                         <tr>
@@ -123,22 +130,30 @@ export default function Table<T extends RowBaseType, K extends string = never>(p
                             ))}
                         </tr>
                     </thead>
-
-                    {!props?.loading && (
-                        <tbody>
-                            {props.rows.map((r) => (
-                                <tr key={r.id}>
-                                    {props.selectable && renderItemCheckbox(r.id)}
-                                    {props.cols.map((c) => (
-                                        <td key={c.key}>
-                                            <div className={styles["td_content"]}>{c.body(r)}</div>
-                                        </td>
-                                    ))}
-                                </tr>
-                            ))}
-                        </tbody>
-                    )}
                 </table>
+
+                <div className={styles["table_body"]}>
+                    <table>
+                        {renderColgroup()}
+
+                        {!props?.loading && (
+                            <tbody>
+                                {props.rows.map((r) => (
+                                    <tr key={r.id}>
+                                        {props.selectable && renderItemCheckbox(r.id)}
+                                        {props.cols.map((c) => (
+                                            <td key={c.key}>
+                                                <div className={styles["td_content"]}>
+                                                    {c.body(r)}
+                                                </div>
+                                            </td>
+                                        ))}
+                                    </tr>
+                                ))}
+                            </tbody>
+                        )}
+                    </table>
+                </div>
 
                 {props.loading && props.loadingFallback && props.loadingFallback}
 
@@ -150,7 +165,7 @@ export default function Table<T extends RowBaseType, K extends string = never>(p
                 <div>
                     <span>Selected: </span>
                     <span>
-                        {idsSize} / {rowSize}
+                        {idsSize} / {props.totalItem}
                     </span>
                 </div>
 

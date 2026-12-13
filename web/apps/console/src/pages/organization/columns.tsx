@@ -36,6 +36,7 @@ export const organizationTableColumns: Columns<Organization, "action"> = [
             <>
                 <span>Ed</span>
                 <span>Dl</span>
+                <span>HELLOWORLD</span>
             </>
         ),
     },

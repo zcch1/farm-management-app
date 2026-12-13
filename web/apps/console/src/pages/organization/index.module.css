@@ -12,5 +12,4 @@
     border-radius: var(--round-lg);
 
     background-color: var(--color-widget-bg);
-    overflow-y: auto;
 }

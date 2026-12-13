@@ -35,13 +35,13 @@ button {
     border: 1px solid silver;
 }
 
+table {
+    border-collapse: collapse;
+}
+
 svg {
     width: var(--i-size);
     height: var(--i-size);
-}
-
-table {
-    border-collapse: collapse;
 }
 
 th,

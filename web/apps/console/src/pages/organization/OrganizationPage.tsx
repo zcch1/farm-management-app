@@ -15,6 +15,7 @@ export default function OrganizationPage() {
     // TODO: hover to show the whole name, location and time.
     // TODO: backend pagination.
     const [organizationList, setOrganizationList] = useState<Organization[]>([]);
+    const [totalOrganization, setTotalOrganization] = useState(0);
     const [loadingOrganizationList, setLoadingOrganizationList] = useState(true);
 
     // Pagination.
@@ -25,8 +26,10 @@ export default function OrganizationPage() {
         try {
             // TODO: add page to the api.
             const resp = await service.get<Organization[]>("/api/organization/list");
+            // const resp = await service.get<Organization[]>(`/api/organization/list?page=${page}&size={PAGE_SIZE}`);
 
             setOrganizationList(resp);
+            setTotalOrganization(45);
             // TODO: add a DTO to handle the pagination fields.
             setTotalPage(1);
         } catch {
@@ -50,6 +53,7 @@ export default function OrganizationPage() {
                 <Table
                     cols={organizationTableColumns}
                     rows={organizationList}
+                    totalItem={totalOrganization}
                     page={page}
                     totalPage={totalPage}
                     pageSize={PAGE_SIZE}
