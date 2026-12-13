@@ -12,7 +12,7 @@
     flex: 1 0 300px;
     display: flex;
     flex-direction: column;
-    overflow-x: auto;
+    overflow-x: scroll;
     overflow-y: hidden;
 }
 
@@ -22,11 +22,10 @@
 }
 
 .table .table_body {
-    width: fit-content;
-    min-width: 100%;
+    width: min-content;
     height: 100%;
     overflow-x: hidden;
-    overflow-y: auto;
+    overflow-y: scroll;
 }
 
 .table table input {
@@ -50,10 +49,15 @@
     padding: var(--gap);
     box-sizing: border-box;
 
-    vertical-align: middle;
     overflow-x: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
+
+    > span {
+        overflow-x: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
 }
 
 .table thead {
@@ -61,7 +65,7 @@
 }
 
 .table tbody {
-    overflow-y: auto;
+    overflow-y: scroll;
 }
 .table tbody tr:hover {
     background-color: var(--color-bg);

@@ -36,6 +36,7 @@ type Props<T extends RowBaseType, K extends string = never> = {
 };
 
 const DEFAULT_COLUMN_WIDTH = 80;
+// Input checkbox size and 10px left margin.
 const CHECKBOX_WIDTH = 13 + 10;
 
 export default function Table<T extends RowBaseType, K extends string = never>(props: Props<T, K>) {
@@ -115,11 +116,15 @@ export default function Table<T extends RowBaseType, K extends string = never>(p
 
     return (
         <div className={styles["container"]}>
+            {/** This `.table` can only scroll on vertical direction. */}
+            {/** And the horizontal contents are hidden. */}
             <div className={styles["table"]}>
+                {/** This table only contains the table head. */}
+                {/** I don't want the whole table to be scrollable. */}
+                {/** So the only way is to split the head and body. */}
                 <table style={{ minWidth: totalWidth }}>
                     {/** `<colgroup />` is used for manage the width and column styles in table. */}
                     {renderColgroup()}
-
                     <thead>
                         <tr>
                             {props.selectable && renderHeadCheckbox()}
@@ -132,11 +137,15 @@ export default function Table<T extends RowBaseType, K extends string = never>(p
                     </thead>
                 </table>
 
-                <div className={styles["table_body"]}>
-                    <table>
-                        {renderColgroup()}
-
-                        {!props?.loading && (
+                {/** This table is the really body content. */}
+                {/** And I use overflow-y here to scroll horizontally. */}
+                {/** But here is a thing, the `.table_body` container */}
+                {/** should have `width: min-content`, */}
+                {/** otherwise, it's always shorter than the table content. */}
+                {!props?.loading && rowSize > 0 && (
+                    <div className={styles["table_body"]}>
+                        <table>
+                            {renderColgroup()}
                             <tbody>
                                 {props.rows.map((r) => (
                                     <tr key={r.id}>
@@ -151,12 +160,11 @@ export default function Table<T extends RowBaseType, K extends string = never>(p
                                     </tr>
                                 ))}
                             </tbody>
-                        )}
-                    </table>
-                </div>
+                        </table>
+                    </div>
+                )}
 
                 {props.loading && props.loadingFallback && props.loadingFallback}
-
                 {!props.loading && rowSize === 0 && props.emptyFallback}
             </div>
 

@@ -30,13 +30,13 @@ export const organizationTableColumns: Columns<Organization, "action"> = [
     },
     {
         key: "action",
-        width: 80,
+        width: 100,
         head: () => <span>Action</span>,
         body: (row) => (
             <>
-                <span>Ed</span>
-                <span>Dl</span>
-                <span>HELLOWORLD</span>
+                <span>hihihihihi</span>
+                <div>hi</div>
+                <span>asdfasdf</span>
             </>
         ),
     },
