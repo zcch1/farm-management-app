@@ -1,6 +1,15 @@
 /* `nth-child` uses 1-based index. */
 
+.container {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+
+    height: 100%;
+}
+
 .table {
+    flex: 1 0 300px;
     overflow-x: auto;
 }
 
@@ -38,6 +47,9 @@
     border-bottom: 1px solid var(--color-gray);
 }
 
+.table tbody {
+    overflow-y: auto;
+}
 .table tbody tr:hover {
     background-color: var(--color-bg);
 }
@@ -46,4 +58,25 @@
 }
 .table tbody tr:hover td:last-child {
     border-radius: 0 var(--round-sm) var(--round-sm) 0;
+}
+
+.container footer {
+    flex: 0 0 auto;
+
+    display: flex;
+    justify-content: space-between;
+
+    > .pagination {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: var(--gap);
+    }
+    > .pagination > svg {
+        cursor: pointer;
+    }
+    > .pagination > svg.disabled {
+        color: var(--color-gray);
+        cursor: no-drop;
+    }
 }

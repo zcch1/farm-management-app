@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import styles from "./index.module.css";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 // Table types including columns and rows.
 type ColumnDef<T extends RowBaseType, K extends string = never> = {
@@ -18,6 +19,11 @@ export type Columns<T extends RowBaseType, K extends string = never> = ColumnDef
 type Props<T extends RowBaseType, K extends string = never> = {
     cols: Columns<T, K>;
     rows: T[];
+
+    page: number;
+    totalPage: number;
+    pageSize: number;
+    onPageChange: (nextPage: number) => void;
 
     loading?: boolean;
     loadingFallback?: React.ReactNode;
@@ -83,47 +89,89 @@ export default function Table<T extends RowBaseType, K extends string = never>(p
     // when the screen width is smaller than that,
     const minWidth = props.cols.reduce((acc, cur) => acc + (cur.width ?? DEFAULT_COLUMN_WIDTH), 0);
 
+    // Render the footer.
+    // Selected rows count.
+    // Pagination.
+    const toPrevPage = () => {
+        if (props.page === 0) return;
+        props.onPageChange(props.page - 1);
+    };
+    const toNextPage = () => {
+        if (props.page === props.totalPage) return;
+        props.onPageChange(props.page + 1);
+    };
+
     return (
-        <div className={styles["table"]}>
-            <table style={{ minWidth }}>
-                {/** `<colgroup />` is used for manage the width and column styles in table. */}
-                <colgroup>
-                    {props.selectable && <col style={{ width: CHECKBOX_WIDTH }} />}
-                    {props.cols.map((c) => (
-                        <col key={c.key} style={{ width: c.width ?? DEFAULT_COLUMN_WIDTH }} />
-                    ))}
-                </colgroup>
-
-                <thead>
-                    <tr>
-                        {props.selectable && renderHeadCheckbox()}
+        <div className={styles["container"]}>
+            <div className={styles["table"]}>
+                <table style={{ minWidth }}>
+                    {/** `<colgroup />` is used for manage the width and column styles in table. */}
+                    <colgroup>
+                        {props.selectable && <col style={{ width: CHECKBOX_WIDTH }} />}
                         {props.cols.map((c) => (
-                            <th key={c.key}>
-                                <div className={styles["th_content"]}>{c.head()}</div>
-                            </th>
+                            <col key={c.key} style={{ width: c.width ?? DEFAULT_COLUMN_WIDTH }} />
                         ))}
-                    </tr>
-                </thead>
+                    </colgroup>
 
-                {!props?.loading && (
-                    <tbody>
-                        {props.rows.map((r) => (
-                            <tr key={r.id}>
-                                {props.selectable && renderItemCheckbox(r.id)}
-                                {props.cols.map((c) => (
-                                    <td key={c.key}>
-                                        <div className={styles["td_content"]}>{c.body(r)}</div>
-                                    </td>
-                                ))}
-                            </tr>
-                        ))}
-                    </tbody>
-                )}
-            </table>
+                    <thead>
+                        <tr>
+                            {props.selectable && renderHeadCheckbox()}
+                            {props.cols.map((c) => (
+                                <th key={c.key}>
+                                    <div className={styles["th_content"]}>{c.head()}</div>
+                                </th>
+                            ))}
+                        </tr>
+                    </thead>
 
-            {props.loading && props.loadingFallback && props.loadingFallback}
+                    {!props?.loading && (
+                        <tbody>
+                            {props.rows.map((r) => (
+                                <tr key={r.id}>
+                                    {props.selectable && renderItemCheckbox(r.id)}
+                                    {props.cols.map((c) => (
+                                        <td key={c.key}>
+                                            <div className={styles["td_content"]}>{c.body(r)}</div>
+                                        </td>
+                                    ))}
+                                </tr>
+                            ))}
+                        </tbody>
+                    )}
+                </table>
 
-            {!props.loading && rowSize === 0 && props.emptyFallback}
+                {props.loading && props.loadingFallback && props.loadingFallback}
+
+                {!props.loading && rowSize === 0 && props.emptyFallback}
+            </div>
+
+            <footer>
+                {/** TODO: batch actions */}
+                <div>
+                    <span>Selected: </span>
+                    <span>
+                        {idsSize} / {rowSize}
+                    </span>
+                </div>
+
+                <div className={styles["pagination"]}>
+                    <ChevronLeft
+                        className={props.page === 0 ? styles["disabled"] : ""}
+                        onClick={toPrevPage}
+                    />
+
+                    <span>
+                        {props.page + 1} / {props.totalPage + 1}
+                    </span>
+
+                    <ChevronRight
+                        className={props.page === props.totalPage ? styles["disabled"] : ""}
+                        onClick={toNextPage}
+                    />
+
+                    <span>{props.pageSize} / Page</span>
+                </div>
+            </footer>
         </div>
     );
 }

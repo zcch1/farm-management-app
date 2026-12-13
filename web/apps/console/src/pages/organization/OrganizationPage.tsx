@@ -9,25 +9,38 @@ import { organizationTableColumns } from "./columns";
 
 import styles from "./index.module.css";
 
+const PAGE_SIZE = 20;
+
 export default function OrganizationPage() {
     // TODO: hover to show the whole name, location and time.
     // TODO: backend pagination.
     const [organizationList, setOrganizationList] = useState<Organization[]>([]);
     const [loadingOrganizationList, setLoadingOrganizationList] = useState(true);
 
+    // Pagination.
+    const [page, setPage] = useState(0);
+    const [totalPage, setTotalPage] = useState(0);
+
+    const fetchList = async (page: number) => {
+        try {
+            // TODO: add page to the api.
+            const resp = await service.get<Organization[]>("/api/organization/list");
+
+            setOrganizationList(resp);
+            // TODO: add a DTO to handle the pagination fields.
+            setTotalPage(1);
+        } catch {
+        } finally {
+            setLoadingOrganizationList(false);
+        }
+    };
+
     // Select the list items.
     const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
 
     useEffect(() => {
-        service
-            .get<Organization[]>("/api/organization/list")
-            .then((resp) => {
-                setOrganizationList(resp);
-            })
-            .finally(() => {
-                setLoadingOrganizationList(false);
-            });
-    }, []);
+        fetchList(page);
+    }, [page]);
 
     return (
         <main className={styles["organization"]}>
@@ -37,6 +50,10 @@ export default function OrganizationPage() {
                 <Table
                     cols={organizationTableColumns}
                     rows={organizationList}
+                    page={page}
+                    totalPage={totalPage}
+                    pageSize={PAGE_SIZE}
+                    onPageChange={setPage}
                     selectable
                     selectedIds={selectedIds}
                     onSelectionChange={setSelectedIds}
