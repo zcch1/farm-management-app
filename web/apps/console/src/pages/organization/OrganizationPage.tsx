@@ -1,3 +1,4 @@
+import type { ResponsePage } from "@web/service/dtos/responses/page";
 import type { Organization } from "@web/service/models/organization";
 
 import { useEffect, useState } from "react";
@@ -15,23 +16,22 @@ export default function OrganizationPage() {
     // TODO: hover to show the whole name, location and time.
     // TODO: backend pagination.
     const [organizationList, setOrganizationList] = useState<Organization[]>([]);
-    const [totalOrganization, setTotalOrganization] = useState(0);
     const [loadingOrganizationList, setLoadingOrganizationList] = useState(true);
 
     // Pagination.
     const [page, setPage] = useState(0);
-    const [totalPage, setTotalPage] = useState(0);
+    const [totalPages, setTotalPages] = useState(0);
+    const [totalRows, setTotalRows] = useState(0);
 
-    const fetchList = async (page: number) => {
+    const fetchList = async (page: number, size: number) => {
         try {
-            // TODO: add page to the api.
-            const resp = await service.get<Organization[]>("/api/organization/list");
-            // const resp = await service.get<Organization[]>(`/api/organization/list?page=${page}&size={PAGE_SIZE}`);
+            const resp = await service.get<ResponsePage<Organization>>(
+                `/api/organization/list?page=${page}&size=${size}`,
+            );
 
-            setOrganizationList(resp);
-            setTotalOrganization(45);
-            // TODO: add a DTO to handle the pagination fields.
-            setTotalPage(1);
+            setTotalPages(resp.total_pages);
+            setTotalRows(resp.total_rows);
+            setOrganizationList(resp.rows);
         } catch {
         } finally {
             setLoadingOrganizationList(false);
@@ -42,7 +42,7 @@ export default function OrganizationPage() {
     const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
 
     useEffect(() => {
-        fetchList(page);
+        fetchList(page, PAGE_SIZE);
     }, [page]);
 
     return (
@@ -53,9 +53,9 @@ export default function OrganizationPage() {
                 <Table
                     cols={organizationTableColumns}
                     rows={organizationList}
-                    totalItem={totalOrganization}
+                    totalRows={totalRows}
                     page={page}
-                    totalPage={totalPage}
+                    totalPages={totalPages}
                     pageSize={PAGE_SIZE}
                     onPageChange={setPage}
                     selectable

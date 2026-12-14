@@ -11,7 +11,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
+import com.example.server.common.model.dto.ResponsePage;
 import com.example.server.organization.model.Organization;
 import com.example.server.organization.model.dto.RequestCreateOrganization;
 import com.example.server.organization.model.dto.RequestUpdateOrganization;
@@ -29,9 +31,12 @@ public class OrganizationController {
     }
 
     @GetMapping("/list")
-    public ResponseEntity<List<Organization>> getList() {
+    public ResponseEntity<ResponsePage<ResponseOrganization>> getList(
+        @RequestParam (required = true) int page,
+        @RequestParam (required = true) int size
+    ) {
         // TODO: including the number of farms, farmers.
-        return ResponseEntity.ok(serv.readList());
+        return ResponseEntity.ok(serv.readList(page, size));
     }
 
     @PostMapping

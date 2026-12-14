@@ -19,11 +19,11 @@ export type Columns<T extends RowBaseType, K extends string = never> = ColumnDef
 type Props<T extends RowBaseType, K extends string = never> = {
     cols: Columns<T, K>;
     rows: T[];
-    totalItem: number;
+    totalRows: number;
 
     page: number;
-    totalPage: number;
     pageSize: number;
+    totalPages: number;
     onPageChange: (nextPage: number) => void;
 
     loading?: boolean;
@@ -110,7 +110,7 @@ export default function Table<T extends RowBaseType, K extends string = never>(p
         props.onPageChange(props.page - 1);
     };
     const toNextPage = () => {
-        if (props.page === props.totalPage) return;
+        if (props.page + 1 === props.totalPages) return;
         props.onPageChange(props.page + 1);
     };
 
@@ -140,7 +140,7 @@ export default function Table<T extends RowBaseType, K extends string = never>(p
                 {/** This table is the really body content. */}
                 {/** And I use overflow-y here to scroll horizontally. */}
                 {/** But here is a thing, the `.table_body` container */}
-                {/** should have `width: min-content`, */}
+                {/** should have `width: fit-content`, */}
                 {/** otherwise, it's always shorter than the table content. */}
                 {!props?.loading && rowSize > 0 && (
                     <div className={styles["table_body"]}>
@@ -173,7 +173,7 @@ export default function Table<T extends RowBaseType, K extends string = never>(p
                 <div>
                     <span>Selected: </span>
                     <span>
-                        {idsSize} / {props.totalItem}
+                        {idsSize} / {props.totalRows}
                     </span>
                 </div>
 
@@ -184,11 +184,11 @@ export default function Table<T extends RowBaseType, K extends string = never>(p
                     />
 
                     <span>
-                        {props.page + 1} / {props.totalPage + 1}
+                        {props.page + 1} / {props.totalPages}
                     </span>
 
                     <ChevronRight
-                        className={props.page === props.totalPage ? styles["disabled"] : ""}
+                        className={props.page + 1 === props.totalPages ? styles["disabled"] : ""}
                         onClick={toNextPage}
                     />
 

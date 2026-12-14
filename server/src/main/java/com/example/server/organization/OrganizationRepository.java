@@ -17,6 +17,22 @@ public interface OrganizationRepository {
     @Select("SELECT id, name, location, created_at FROM organizations WHERE deleted_at IS NULL")
     List<Organization> selectAll();
 
+    // Used for the organization pagination requests.
+    // This is for the rows.
+    @Select("""
+        SELECT id, name, location, created_at
+        FROM organizations
+        WHERE deleted_at IS NULL
+        ORDER BY created_at DESC
+        LIMIT #{limit} OFFSET #{offset}
+    """)
+    List<Organization> selectByPageAndSize(int offset, int limit);
+
+    // And this is for the count of the total rows.
+    // Calculate the pages in service layer.
+    @Select("SELECT count(*) FROM organizations WHERE deleted_at IS NULL")
+    int selectCount();
+
     @Insert("INSERT INTO organizations (id, name, location) VALUES (#{id}, #{name}, #{location})")
     int insert(String id, String name, String location);
 

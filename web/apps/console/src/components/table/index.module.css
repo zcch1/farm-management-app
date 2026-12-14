@@ -22,7 +22,8 @@
 }
 
 .table .table_body {
-    width: min-content;
+    /* This width has to be `fit-content`, which is really important. */
+    width: fit-content;
     height: 100%;
     overflow-x: hidden;
     overflow-y: scroll;
