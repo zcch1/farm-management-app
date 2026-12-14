@@ -43,6 +43,7 @@ export default function OrganizationPage() {
 
     useEffect(() => {
         fetchList(page, PAGE_SIZE);
+        setSelectedIds(new Set());
     }, [page]);
 
     return (

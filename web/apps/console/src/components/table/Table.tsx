@@ -169,7 +169,6 @@ export default function Table<T extends RowBaseType, K extends string = never>(p
             </div>
 
             <footer>
-                {/** TODO: batch actions */}
                 <div>
                     <span>Selected: </span>
                     <span>
