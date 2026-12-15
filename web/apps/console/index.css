@@ -4,6 +4,11 @@
     --color-fg: #1f1f1f;
     --color-gray: #a0a0a0;
 
+    --color-primary: #8a95f0;
+    --color-success: #6dba83;
+    --color-warning: #e2b056;
+    --color-danger: #e25f53;
+
     --gap: 10px;
     --round-sm: 10px;
     --round-lg: 20px;

@@ -6,17 +6,36 @@ import { useEffect, useState } from "react";
 import service from "@web/service";
 import Table from "@/components/table/Table";
 
-import { organizationTableColumns } from "./columns";
-
 import styles from "./index.module.css";
+import { getOrganizationTableColumns } from "./columns";
 
 const PAGE_SIZE = 20;
 
 export default function OrganizationPage() {
     // TODO: hover to show the whole name, location and time.
-    // TODO: backend pagination.
     const [organizationList, setOrganizationList] = useState<Organization[]>([]);
     const [loadingOrganizationList, setLoadingOrganizationList] = useState(true);
+
+    // Generate teh table columns.
+    // TODO: navigate to the detail page.
+    // TODO: edit modal.
+    // TODO: delete modal.
+    // TODO: batch edit and batch delete.
+    // TODO: create an organizaiton.
+    const onEnterOrganizationDetail = (id: string) => {
+        console.log(`ENTER: ${id}`);
+    };
+    const onEditOrganization = (id: string) => {
+        console.log("EDIT");
+    };
+    const onDeleteOrganization = async (id: string) => {
+        console.log("DELETE");
+    };
+    const organizationTableColumns = getOrganizationTableColumns({
+        onEnter: onEnterOrganizationDetail,
+        onEdit: onEditOrganization,
+        onDelete: onDeleteOrganization,
+    });
 
     // Pagination.
     const [page, setPage] = useState(0);
@@ -50,7 +69,7 @@ export default function OrganizationPage() {
         <main className={styles["organization"]}>
             <h2>Organizations</h2>
 
-            <div className={styles["table"]}>
+            <section className={[styles["container"], styles["table"]].join(" ")}>
                 <Table
                     cols={organizationTableColumns}
                     rows={organizationList}
@@ -66,7 +85,7 @@ export default function OrganizationPage() {
                     loadingFallback={<div>Loading...</div>}
                     emptyFallback={<div>Nothing Found</div>}
                 />
-            </div>
+            </section>
         </main>
     );
 }
