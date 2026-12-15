@@ -27,7 +27,7 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/auth")
 public class AuthController {
     private final AuthService serv;
-    private final int MAX_EXPIRATION_TIME = 24 * 60 * 60;
+    // private final int MAX_EXPIRATION_TIME = 24 * 60 * 60;
 
     public AuthController(AuthService serv) {
         this.serv = serv;
@@ -49,7 +49,6 @@ public class AuthController {
 
         HttpSession session = req.getSession(true);
         session.setAttribute("userId", user.id());
-        session.setMaxInactiveInterval(MAX_EXPIRATION_TIME);
 
         // Setup the authentication context.
         var auth = new UsernamePasswordAuthenticationToken(
