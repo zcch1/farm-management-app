@@ -28,6 +28,8 @@ type Props<T extends RowBaseType, K extends string = never> = {
 
     loading?: boolean;
     loadingFallback?: React.ReactNode;
+    error?: boolean;
+    errorFallback?: React.ReactNode;
     emptyFallback?: React.ReactNode;
 
     selectable?: boolean;
@@ -164,8 +166,9 @@ export default function Table<T extends RowBaseType, K extends string = never>(p
                     </div>
                 )}
 
-                {props.loading && props.loadingFallback && props.loadingFallback}
-                {!props.loading && rowSize === 0 && props.emptyFallback}
+                {props.loading && props.loadingFallback}
+                {props.error && props.errorFallback}
+                {!props.loading && !props.error && rowSize === 0 && props.emptyFallback}
             </div>
 
             <footer>
