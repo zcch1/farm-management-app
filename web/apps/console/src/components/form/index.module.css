@@ -1,2 +1,11 @@
 .form {
 }
+
+.item {
+    display: flex;
+    flex-direction: column;
+}
+
+.item .required {
+    color: var(--color-danger);
+}

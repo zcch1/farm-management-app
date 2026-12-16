@@ -7,12 +7,14 @@
 }
 
 .container {
-    flex: 1 0;
-
     padding: var(--gap);
     border-radius: var(--round-lg);
 
     background-color: var(--color-widget-bg);
+}
+
+.container.table {
+    flex: 1 0;
 }
 
 .action {

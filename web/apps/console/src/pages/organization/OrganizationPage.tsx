@@ -9,6 +9,7 @@ import Table from "@/components/table/Table";
 import styles from "./index.module.css";
 import { getOrganizationTableColumns } from "./columns";
 import Modal from "@/components/modal";
+import Form from "@/components/form";
 
 const PAGE_SIZE = 20;
 
@@ -71,7 +72,7 @@ export default function OrganizationPage() {
 
     // Delete an organization item.
     const [isOpenDeleteModal, setIsOpenDeleteModal] = useState(false);
-    const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
+    const [deleteTargetId, setDeleteTargetId] = useState<string>("");
     const [loadingDelete, setLoadingDelete] = useState(false);
     const onDelete = (id: string) => {
         setIsOpenDeleteModal(true);
@@ -102,7 +103,8 @@ export default function OrganizationPage() {
 
     // Edit or update an organization item.
     const [isOpenEditModal, setIsOpenEditModal] = useState(false);
-    const [editTargetId, setEditTargetId] = useState<string | null>(null);
+    const [editTargetId, setEditTargetId] = useState<string>("");
+    const editTarget = organizationList.find((o) => o.id === editTargetId);
     const [loadingEdit, setLoadingEdit] = useState(false);
     const onEdit = (id: string) => {
         setIsOpenEditModal(true);
@@ -166,7 +168,37 @@ export default function OrganizationPage() {
                 confirmable
                 onConfirm={onConfirmEdit}
                 onClose={() => setIsOpenEditModal(false)}
-            />
+            >
+                {editTarget && (
+                    // Use `key` to unmount the form component,
+                    // such that the name and location could be rerenderd.
+                    <EditForm
+                        key={editTarget.id}
+                        name={editTarget.name}
+                        location={editTarget.location}
+                    />
+                )}
+            </Modal>
         </>
+    );
+}
+
+type EditFormProps = {
+    name: string;
+    location: string;
+};
+function EditForm(props: EditFormProps) {
+    const [name, setName] = useState(props.name);
+    const [location, setLocation] = useState(props.location);
+    return (
+        <Form>
+            <Form.Item name="name" label="Name" required>
+                <input type="text" value={name} onChange={(e) => setName(e.target.value)} />
+            </Form.Item>
+
+            <Form.Item name="location" label="Location" required>
+                <input type="text" value={location} onChange={(e) => setLocation(e.target.value)} />
+            </Form.Item>
+        </Form>
     );
 }
