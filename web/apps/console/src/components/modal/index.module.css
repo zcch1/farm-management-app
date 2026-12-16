@@ -1,0 +1,50 @@
+.container {
+    --color-overlay: #00000040;
+
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: none;
+    place-items: center;
+
+    width: 100vw;
+    height: 100vh;
+
+    z-index: 1000;
+
+    h3,
+    p {
+        margin: 0;
+    }
+}
+.container.open {
+    display: grid;
+}
+
+.container .panel {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+
+    width: 250px;
+    padding: var(--gap);
+    border-radius: var(--round-lg);
+
+    background-color: var(--color-widget-bg);
+}
+.container .panel .content {
+    flex: 1 0;
+}
+.container .panel .actions {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.container .overlay {
+    width: 100%;
+    height: 100%;
+    background-color: var(--color-overlay);
+}

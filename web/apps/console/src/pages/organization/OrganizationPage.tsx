@@ -8,6 +8,7 @@ import Table from "@/components/table/Table";
 
 import styles from "./index.module.css";
 import { getOrganizationTableColumns } from "./columns";
+import Modal from "@/components/modal";
 
 const PAGE_SIZE = 20;
 
@@ -50,50 +51,122 @@ export default function OrganizationPage() {
     // Select the list items.
     const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
 
-    // Organization item detail operation event hooks.
-    // TODO: navigate to the detail page.
-    // TODO: edit modal.
-    // TODO: delete modal.
     // TODO: batch edit and batch delete.
     // TODO: create an organizaiton.
-    const onEnterOrganizationDetail = (id: string) => {
+
+    // Organization item detail operation event hooks,
+    // and related modal states.
+    const onEnter = (id: string) => {
+        // TODO: navigate to the detail page.
         console.log(`ENTER: ${id}`);
     };
-    const onEditOrganization = (id: string) => {
-        console.log("EDIT");
+
+    // Use 1 when create a new organization,
+    // and -1 when delete one.
+    const updateTotals = (val: 1 | -1) => {
+        const nextTotalRows = totalRows + val;
+        setTotalRows(nextTotalRows);
+        setTotalPages((prev) => (prev % PAGE_SIZE) + 1);
     };
-    const onDeleteOrganization = async (id: string) => {
-        console.log("DELETE");
+
+    // Delete an organization item.
+    const [isOpenDeleteModal, setIsOpenDeleteModal] = useState(false);
+    const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
+    const [loadingDelete, setLoadingDelete] = useState(false);
+    const onDelete = (id: string) => {
+        setIsOpenDeleteModal(true);
+        setDeleteTargetId(id);
     };
+    const onConfirmDelete = async () => {
+        try {
+            setLoadingDelete(true);
+            await service.delete(`/api/organization/${deleteTargetId}`);
+            setIsOpenDeleteModal(false);
+
+            // Delete the target ID from the
+            // original organization list state.
+            setOrganizationList((prev) => {
+                const next: Organization[] = [];
+                for (let i = 0; i < prev.length; i++) {
+                    if (prev[i].id === deleteTargetId) continue;
+                    next.push(prev[i]);
+                }
+                return next;
+            });
+            // Also need to change the total rows and total pages.
+            updateTotals(-1);
+        } finally {
+            setLoadingDelete(false);
+        }
+    };
+
+    // Edit or update an organization item.
+    const [isOpenEditModal, setIsOpenEditModal] = useState(false);
+    const [editTargetId, setEditTargetId] = useState<string | null>(null);
+    const [loadingEdit, setLoadingEdit] = useState(false);
+    const onEdit = (id: string) => {
+        setIsOpenEditModal(true);
+        setEditTargetId(id);
+    };
+    const onConfirmEdit = async () => {
+        // try {
+        //     setLoadingDelete(true);
+        //     await service.patch<>(`/api/organization/${editTargetId}`);
+        //     setIsOpenDeleteModal(false);
+        // } finally {
+        //     setLoadingDelete(false);
+        // }
+    };
+
+    // Register the event hooks to table items.
     const organizationTableColumns = getOrganizationTableColumns({
-        onEnter: onEnterOrganizationDetail,
-        onEdit: onEditOrganization,
-        onDelete: onDeleteOrganization,
+        onEnter,
+        onEdit,
+        onDelete,
     });
 
     return (
-        <main className={styles["organization"]}>
-            <h2>Organizations</h2>
+        <>
+            <main className={styles["organization"]}>
+                <h2>Organizations</h2>
 
-            <section className={[styles["container"], styles["table"]].join(" ")}>
-                <Table
-                    cols={organizationTableColumns}
-                    rows={organizationList}
-                    totalRows={totalRows}
-                    page={page}
-                    totalPages={totalPages}
-                    pageSize={PAGE_SIZE}
-                    onPageChange={onPageChange}
-                    selectable
-                    selectedIds={selectedIds}
-                    onSelectionChange={setSelectedIds}
-                    loading={loadingOrganizationList}
-                    loadingFallback={<div>Loading...</div>}
-                    error={errorOrganizationList}
-                    errorFallback={<div>Failed to Fecth Data</div>}
-                    emptyFallback={<div>Nothing Found</div>}
-                />
-            </section>
-        </main>
+                <section className={[styles["container"], styles["table"]].join(" ")}>
+                    <Table
+                        cols={organizationTableColumns}
+                        rows={organizationList}
+                        totalRows={totalRows}
+                        page={page}
+                        totalPages={totalPages}
+                        pageSize={PAGE_SIZE}
+                        onPageChange={onPageChange}
+                        selectable
+                        selectedIds={selectedIds}
+                        onSelectionChange={setSelectedIds}
+                        loading={loadingOrganizationList}
+                        loadingFallback={<div>Loading...</div>}
+                        error={errorOrganizationList}
+                        errorFallback={<div>Failed to Fecth Data</div>}
+                        emptyFallback={<div>Nothing Found</div>}
+                    />
+                </section>
+            </main>
+
+            <Modal
+                title="Confirm to Delete?"
+                isOpen={isOpenDeleteModal}
+                loading={loadingDelete}
+                confirmable
+                onConfirm={onConfirmDelete}
+                onClose={() => setIsOpenDeleteModal(false)}
+            />
+            <Modal
+                title="Edit the Organization"
+                isOpen={isOpenEditModal}
+                loading={loadingEdit}
+                confirmable
+                onConfirm={onConfirmEdit}
+                onClose={() => setIsOpenEditModal(false)}
+            />
+        </>
     );
 }

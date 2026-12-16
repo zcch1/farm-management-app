@@ -96,6 +96,6 @@
     }
     > .pagination > svg.disabled {
         color: var(--color-gray);
-        cursor: no-drop;
+        cursor: not-allowed;
     }
 }
