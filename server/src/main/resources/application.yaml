@@ -31,5 +31,7 @@ server:
             cookie:
                 name: SESSION_ID
                 http-only: true
-                secure: true
+                # TODO: remember to turn this to true for SSL validation.
+                # secure: true
+                secure: false
                 same-site: lax
