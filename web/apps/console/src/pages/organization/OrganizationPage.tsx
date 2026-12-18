@@ -1,15 +1,21 @@
 import type { ResponsePage } from "@web/service/dtos/responses/page";
 import type { Organization } from "@web/service/models/organization";
-
-import { useEffect, useState } from "react";
+import type { ResponseOrganization } from "@web/service/dtos/organization";
 
 import service from "@web/service";
 import Table from "@/components/table/Table";
-
-import styles from "./index.module.css";
-import { getOrganizationTableColumns } from "./columns";
 import Modal from "@/components/modal";
 import Form from "@/components/form";
+import { getOrganizationTableColumns } from "./columns";
+
+import { useEffect, useState } from "react";
+
+import styles from "./index.module.css";
+
+type RequestUpdateOrganization = {
+    name: string;
+    location: string;
+};
 
 const PAGE_SIZE = 20;
 
@@ -102,6 +108,7 @@ export default function OrganizationPage() {
     };
 
     // Edit or update an organization item.
+    const form = Form.useForm<RequestUpdateOrganization>();
     const [isOpenEditModal, setIsOpenEditModal] = useState(false);
     const [editTargetId, setEditTargetId] = useState<string>("");
     const editTarget = organizationList.find((o) => o.id === editTargetId);
@@ -110,14 +117,21 @@ export default function OrganizationPage() {
         setIsOpenEditModal(true);
         setEditTargetId(id);
     };
+    // Functino to send the update request.
+    const onSubmitUpdate = async (fields: RequestUpdateOrganization) => {
+        try {
+            setLoadingDelete(true);
+            await service.patch<RequestUpdateOrganization, ResponseOrganization>(
+                `/api/organization/${editTargetId}`,
+                fields,
+            );
+            setIsOpenDeleteModal(false);
+        } finally {
+            setLoadingDelete(false);
+        }
+    };
     const onConfirmEdit = async () => {
-        // try {
-        //     setLoadingDelete(true);
-        //     await service.patch<>(`/api/organization/${editTargetId}`);
-        //     setIsOpenDeleteModal(false);
-        // } finally {
-        //     setLoadingDelete(false);
-        // }
+        form.submit();
     };
 
     // Register the event hooks to table items.
@@ -170,35 +184,14 @@ export default function OrganizationPage() {
                 onClose={() => setIsOpenEditModal(false)}
             >
                 {editTarget && (
-                    // Use `key` to unmount the form component,
-                    // such that the name and location could be rerenderd.
-                    <EditForm
-                        key={editTarget.id}
-                        name={editTarget.name}
-                        location={editTarget.location}
-                    />
+                    <div key={editTarget.id}>
+                        <Form<RequestUpdateOrganization> form={form} onFinish={onSubmitUpdate}>
+                            <Form.Item name="name" label="Name" />
+                            <Form.Item name="location" label="Location" />
+                        </Form>
+                    </div>
                 )}
             </Modal>
         </>
-    );
-}
-
-type EditFormProps = {
-    name: string;
-    location: string;
-};
-function EditForm(props: EditFormProps) {
-    const [name, setName] = useState(props.name);
-    const [location, setLocation] = useState(props.location);
-    return (
-        <Form>
-            <Form.Item name="name" label="Name" required>
-                <input type="text" value={name} onChange={(e) => setName(e.target.value)} />
-            </Form.Item>
-
-            <Form.Item name="location" label="Location" required>
-                <input type="text" value={location} onChange={(e) => setLocation(e.target.value)} />
-            </Form.Item>
-        </Form>
     );
 }
