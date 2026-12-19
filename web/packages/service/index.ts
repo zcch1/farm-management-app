@@ -144,8 +144,8 @@ class ServiceVisitor {
     }
 }
 
-// const service = new ServiceVisitor(new URL("http://localhost:8080"));
-const service = new ServiceVisitor(new URL("http://192.168.88.225:8080"));
+const service = new ServiceVisitor(new URL("http://localhost:8080"));
+// const service = new ServiceVisitor(new URL("http://192.168.88.225:8080"));
 // service.registerCallback(401, () => {
 //     console.log("LOG OUT!!");
 // });

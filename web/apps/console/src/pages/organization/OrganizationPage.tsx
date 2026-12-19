@@ -1,6 +1,7 @@
-import type { ResponsePage } from "@web/service/dtos/responses/page";
+import type { ResponsePage } from "@web/service/dtos/page";
 import type { Organization } from "@web/service/models/organization";
 import type { ResponseOrganization } from "@web/service/dtos/organization";
+import type { RequestUpdateOrganization } from "@web/service/dtos/organization";
 
 import service from "@web/service";
 import Table from "@/components/table/Table";
@@ -11,11 +12,6 @@ import { getOrganizationTableColumns } from "./columns";
 import { useEffect, useState } from "react";
 
 import styles from "./index.module.css";
-
-type RequestUpdateOrganization = {
-    name: string;
-    location: string;
-};
 
 const PAGE_SIZE = 20;
 
@@ -117,7 +113,8 @@ export default function OrganizationPage() {
         setIsOpenEditModal(true);
         setEditTargetId(id);
     };
-    // Functino to send the update request.
+    // Functino to send the update request,
+    // and to handle the validation errors.
     const onSubmitUpdate = async (fields: RequestUpdateOrganization) => {
         try {
             setLoadingDelete(true);
@@ -129,6 +126,10 @@ export default function OrganizationPage() {
         } finally {
             setLoadingDelete(false);
         }
+    };
+    const onSubmitError = (name: keyof RequestUpdateOrganization) => {
+        // TODO: handle this with like a message component?
+        console.log(name);
     };
     const onConfirmEdit = async () => {
         form.submit();
@@ -181,13 +182,26 @@ export default function OrganizationPage() {
                 loading={loadingEdit}
                 confirmable
                 onConfirm={onConfirmEdit}
-                onClose={() => setIsOpenEditModal(false)}
-            >
+                onClose={() => setIsOpenEditModal(false)}>
                 {editTarget && (
                     <div key={editTarget.id}>
-                        <Form<RequestUpdateOrganization> form={form} onFinish={onSubmitUpdate}>
-                            <Form.Item name="name" label="Name" />
-                            <Form.Item name="location" label="Location" />
+                        <Form<RequestUpdateOrganization>
+                            form={form}
+                            onFinish={onSubmitUpdate}
+                            onError={onSubmitError}>
+                            <Form.Item
+                                name="name"
+                                label="Name"
+                                inputType="text"
+                                initialValue={editTarget.name}
+                                required
+                            />
+                            <Form.Item
+                                name="location"
+                                label="Location"
+                                inputType="text"
+                                initialValue={editTarget.location}
+                            />
                         </Form>
                     </div>
                 )}

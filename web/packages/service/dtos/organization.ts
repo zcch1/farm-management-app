@@ -1,9 +1,9 @@
-import { Organization } from "../models/organization";
+import type { Organization } from "../models/organization";
 
-export interface RequestCreateOrganization {
+export type RequestCreateOrganization = {
     name: string;
     location: string;
-}
+};
 
 export type RequestUpdateOrganization = RequestCreateOrganization;
 
