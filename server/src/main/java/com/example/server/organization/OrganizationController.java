@@ -1,7 +1,5 @@
 package com.example.server.organization;
 
-import java.util.List;
-
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -14,13 +12,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import com.example.server.common.model.dto.ResponsePage;
-import com.example.server.organization.model.Organization;
 import com.example.server.organization.model.dto.RequestCreateOrganization;
 import com.example.server.organization.model.dto.RequestUpdateOrganization;
 import com.example.server.organization.model.dto.ResponseOrganization;
 
 import jakarta.validation.Valid;
 
+// TODO: allow ROOT to operate the organizations only.
+// Remember to update the access control!
 @Controller
 @RequestMapping("/api/organization")
 public class OrganizationController {
