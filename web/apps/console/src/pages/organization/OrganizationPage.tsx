@@ -119,11 +119,23 @@ export default function OrganizationPage() {
         form.submit(async (fields: RequestUpdateOrganization) => {
             try {
                 setLoadingEdit(true);
-                await service.patch<RequestUpdateOrganization, ResponseOrganization>(
+                const resp = await service.patch<RequestUpdateOrganization, ResponseOrganization>(
                     `/api/organization/${editTargetId}`,
                     fields,
                 );
-                setIsOpenDeleteModal(false);
+
+                // Update the organization state.
+                setOrganizationList((prev) => {
+                    const next = [...prev];
+                    for (let i = 0; i < next.length; i++) {
+                        if (next[i].id === editTarget?.id) {
+                            next[i] = resp;
+                        }
+                    }
+                    return next;
+                });
+
+                setIsOpenEditModal(false);
             } finally {
                 setLoadingEdit(false);
             }
