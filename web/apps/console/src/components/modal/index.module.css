@@ -27,7 +27,7 @@
     flex-direction: column;
     gap: var(--gap);
 
-    width: 250px;
+    width: 300px;
     padding: var(--gap);
     border-radius: var(--round-lg);
 

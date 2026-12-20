@@ -122,7 +122,9 @@ export default function OrganizationPage() {
                 setLoadingEdit(true);
                 const resp = await service.patch<RequestUpdateOrganization, ResponseOrganization>(
                     `/api/organization/${editTargetId}`,
-                    fields,
+                    {
+                        body: fields,
+                    },
                 );
 
                 // Update the organization state.
@@ -156,6 +158,7 @@ export default function OrganizationPage() {
                 <h2>Organizations</h2>
 
                 <Actions
+                    selectedOids={selectedIds}
                     onCreate={(org) => {
                         setOrganizationList((prev) => {
                             const next = [...prev];
@@ -164,6 +167,10 @@ export default function OrganizationPage() {
                             return next;
                         });
                         updateTotals(1);
+                    }}
+                    onUpdate={(orgs) => {
+                        const map = new Map(orgs.map((org) => [org.id, org]));
+                        setOrganizationList((prev) => prev.map((org) => map.get(org.id) ?? org));
                     }}
                 />
 

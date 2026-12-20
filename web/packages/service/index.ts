@@ -1,3 +1,4 @@
+// PERF: create a generic type to reduce the <Req and Res>?
 type ServiceResponseKind = "empty" | "text" | "json";
 
 type RequestParams = Record<string, string | number>;
@@ -9,6 +10,13 @@ type ServiceGetOption<K extends ServiceResponseKind> = {
 type ServicePostOption<B extends object, K extends ServiceResponseKind> = {
     body?: B;
     kind?: K;
+};
+type ServicePatchOption<B extends object, K extends ServiceResponseKind> = {
+    body?: B;
+    kind?: K;
+};
+type ServiceDeleteOption<B extends object> = {
+    body?: B;
 };
 
 // Throws HTTP status when response is error.
@@ -68,15 +76,15 @@ class ServiceVisitor {
     }
 
     // PERF: not sure if these 3 methods need overload for text response.
-    public async post<Req extends object>(
+    async post<Req extends object>(
         path: string,
         opts?: ServicePostOption<Req, "empty">,
     ): Promise<void>;
-    public async post<Req extends object>(
+    async post<Req extends object>(
         path: string,
         opts?: ServicePostOption<Req, "text">,
     ): Promise<string>;
-    public async post<Req extends object, Res extends object>(
+    async post<Req extends object, Res extends object>(
         path: string,
         opts?: ServicePostOption<Req, "json">,
     ): Promise<Res>;
@@ -108,32 +116,60 @@ class ServiceVisitor {
         }
     }
 
+    async patch<Req extends object>(
+        path: string,
+        opts?: ServicePatchOption<Req, "empty">,
+    ): Promise<void>;
+    async patch<Req extends object>(
+        path: string,
+        opts?: ServicePatchOption<Req, "text">,
+    ): Promise<string>;
+    async patch<Req extends object, Res extends object>(
+        path: string,
+        opts?: ServicePatchOption<Req, "json">,
+    ): Promise<Res>;
     public async patch<Req extends object, Res extends object>(
         path: string,
-        body: Req,
-    ): Promise<Res> {
+        opts?: ServicePostOption<Req, ServiceResponseKind>,
+    ): Promise<Res | string | void> {
+        const { body, kind = "json" } = opts ?? {};
+
         const url = new URL(path, this.base);
 
         const resp = await fetch(url, {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(body),
+            body: body && JSON.stringify(body),
             credentials: "include",
         });
         if (!resp.ok) throw resp.status;
 
         this.executeCallback(resp.status);
 
-        const data = (await resp.json()) as Res;
-        return data;
+        switch (kind) {
+            case "empty":
+                return;
+            case "text":
+                return await resp.text();
+            case "json":
+                return (await resp.json()) as Res;
+        }
     }
 
-    public async delete(path: string) {
+    async delete<Req extends object>(path: string, opts: ServiceDeleteOption<Req>): Promise<void>;
+    async delete(path: string): Promise<void>;
+    public async delete<Req extends object>(
+        path: string,
+        opts?: ServiceDeleteOption<Req>,
+    ): Promise<void> {
+        const { body } = opts ?? {};
+
         const url = new URL(path, this.base);
 
         const resp = await fetch(url, {
             method: "DELETE",
             headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body),
             credentials: "include",
         });
         if (!resp.ok) throw resp.status;
@@ -149,5 +185,4 @@ const service = new ServiceVisitor(new URL("http://localhost:8080"));
 // service.registerCallback(401, () => {
 //     console.log("LOG OUT!!");
 // });
-// service.get("/api/user/me");
 export default service;
