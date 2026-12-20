@@ -21,6 +21,7 @@ export type FormItemRules = {
 export type FormInstance<T extends Fields> = {
     get<K extends keyof T>(name: K): T[K];
     set<K extends keyof T>(name: K, value: T[K]): void;
+    cleanup: () => void;
 
     register<K extends keyof T>(
         name: K,
@@ -49,6 +50,7 @@ export type FormInstance<T extends Fields> = {
 export type AnyFormInstance = {
     get(name: string): unknown;
     set(name: string, value: unknown): void;
+    cleanup: () => void;
 
     register(name: string, value: unknown, rules: FormItemRules): SyncExternalStoreCleanup;
     hasError: (name: string) => boolean;

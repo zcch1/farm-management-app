@@ -28,7 +28,7 @@ export default function Actions(props: Props) {
     const onSubmitCreate = () => {
         createForm.submit(async (fields: RequestCreateOrganization) => {
             setLoadingCreate(true);
-            // TODO: catch the request errors.
+            // PERF: catch the request errors.
             try {
                 const resp = await service.post<RequestCreateOrganization, Organization>(
                     "/api/organization",
@@ -38,7 +38,7 @@ export default function Actions(props: Props) {
                 );
                 setIsOpenCreateModal(false);
                 props.onCreate(resp);
-                // TODO: clear the form contents after create successfully.
+                createForm.cleanup();
             } finally {
                 setLoadingCreate(false);
             }

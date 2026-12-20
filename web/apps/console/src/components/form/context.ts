@@ -22,6 +22,10 @@ export function createForm<T extends Fields>(): FormInstance<T> {
     const rules = new Map<keyof T, FormItemRules>();
     const errors = new Set<keyof T>();
 
+    const emit = () => {
+        listeners.forEach((cb) => cb());
+    };
+
     const api: FormInstance<T> = {
         get(name) {
             return values[name];
@@ -29,7 +33,11 @@ export function createForm<T extends Fields>(): FormInstance<T> {
         set(name, value) {
             values[name] = value;
             errors.delete(name);
-            listeners.forEach((cb) => cb());
+            emit();
+        },
+        cleanup() {
+            Object.keys(values).forEach((k) => delete values[k]);
+            emit();
         },
 
         register(name, value, r) {
@@ -73,8 +81,9 @@ export function createForm<T extends Fields>(): FormInstance<T> {
                 }
             }
 
-            listeners.forEach((fn) => fn());
+            emit();
             if (invalid) return;
+
             onFinish?.({ ...values });
         },
     };
