@@ -113,25 +113,21 @@ export default function OrganizationPage() {
         setIsOpenEditModal(true);
         setEditTargetId(id);
     };
-    // Functino to send the update request,
+    // Function to send the update request,
     // and to handle the validation errors.
-    const onSubmitUpdate = async (fields: RequestUpdateOrganization) => {
-        try {
-            setLoadingEdit(true);
-            await service.patch<RequestUpdateOrganization, ResponseOrganization>(
-                `/api/organization/${editTargetId}`,
-                fields,
-            );
-            setIsOpenDeleteModal(false);
-        } finally {
-            setLoadingEdit(false);
-        }
-    };
-    const onSubmitError = (name: keyof RequestUpdateOrganization) => {
-        console.log(name);
-    };
     const onConfirmEdit = async () => {
-        form.submit(onSubmitUpdate, onSubmitError);
+        form.submit(async (fields: RequestUpdateOrganization) => {
+            try {
+                setLoadingEdit(true);
+                await service.patch<RequestUpdateOrganization, ResponseOrganization>(
+                    `/api/organization/${editTargetId}`,
+                    fields,
+                );
+                setIsOpenDeleteModal(false);
+            } finally {
+                setLoadingEdit(false);
+            }
+        });
     };
 
     // Register the event hooks to table items.
@@ -197,6 +193,7 @@ export default function OrganizationPage() {
                                 label="Location"
                                 inputType="text"
                                 initialValue={editTarget.location}
+                                required
                             />
                         </Form>
                     </div>

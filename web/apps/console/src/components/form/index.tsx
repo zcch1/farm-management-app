@@ -12,15 +12,17 @@ type SyncExternalStoreCleanup = () => void;
 // in Form component instance then.
 // It better respects React's prop immutability.
 type FormFinishHandler<T extends Fields> = (values: T) => void;
-type FormErrorHandler<T extends Fields> = (name: keyof T) => void;
 
 // PERF: I'm not sure if this needs nested objects as the field values.
 type FormInstance<T extends Fields> = {
-    get<K extends keyof T>(key: K): T[K];
-    set<K extends keyof T>(key: K, value: T[K]): void;
-    register: (key: keyof T, isRequired: boolean) => SyncExternalStoreCleanup;
+    get<K extends keyof T>(name: K): T[K];
+    set<K extends keyof T>(name: K, value: T[K]): void;
+
+    register: (name: keyof T, isRequired: boolean) => SyncExternalStoreCleanup;
+    hasError: (name: keyof T) => boolean;
+
     subscribe: (cb: SyncExternalStoreCallback) => SyncExternalStoreCleanup;
-    submit: (onFinish?: FormFinishHandler<T>, onError?: FormErrorHandler<T>) => void;
+    submit: (onFinish?: FormFinishHandler<T>) => void;
 };
 
 // NOTE: because of the contravariance of an arrow function type,
@@ -38,11 +40,14 @@ type FormInstance<T extends Fields> = {
 
 // Context cannot have a generic type.
 type AnyFormInstance = {
-    get(key: string): unknown;
-    set(key: string, value: unknown): void;
-    register: (key: string, isRequired: boolean) => SyncExternalStoreCleanup;
+    get(name: string): unknown;
+    set(name: string, value: unknown): void;
+
+    register: (name: string, isRequired: boolean) => SyncExternalStoreCleanup;
+    hasError: (name: string) => boolean;
+
     subscribe: (cb: SyncExternalStoreCallback) => SyncExternalStoreCleanup;
-    submit: (onFinish?: FormFinishHandler<any>, onError?: FormErrorHandler<any>) => void;
+    submit: (onFinish?: FormFinishHandler<any>) => void;
 };
 const FormContext = createContext<AnyFormInstance | null>(null);
 // So we create a erased context type and a typed hook.
@@ -50,35 +55,52 @@ function useFormContext<T extends Fields>() {
     return useContext(FormContext) as FormInstance<T>;
 }
 
+function isEmpty<T extends Fields>(value: T, name: keyof T) {
+    return value[name] === null || value[name] === undefined || value[name] === "";
+}
+
 function createForm<T extends Fields>(): FormInstance<T> {
     const values = {} as T;
     const listeners = new Set<SyncExternalStoreCallback>();
+
+    // Validation.
     const required = new Set<keyof T>();
+    const errors = new Set<keyof T>();
 
     const api: FormInstance<T> = {
-        get(key) {
-            return values[key];
+        get(name) {
+            return values[name];
         },
-        set(key, value) {
-            values[key] = value;
+        set(name, value) {
+            values[name] = value;
+            errors.delete(name);
             listeners.forEach((cb) => cb());
         },
 
-        register(key, isRequired) {
-            if (isRequired) required.add(key);
-            return () => required.delete(key);
+        hasError(name) {
+            return errors.has(name);
+        },
+
+        register(name, isRequired) {
+            if (isRequired) required.add(name);
+            return () => required.delete(name);
         },
         subscribe(cb) {
             listeners.add(cb);
             return () => listeners.delete(cb);
         },
-        submit(onFinish, onError) {
-            for (const key of required) {
-                if (values[key] === null || values[key] === undefined || values[key] === "") {
-                    onError?.(key);
-                    return;
+        submit(onFinish) {
+            errors.clear();
+            let invalid = false;
+            for (const name of required) {
+                // PERF: more form validations.
+                if (isEmpty(values, name)) {
+                    errors.add(name);
+                    invalid = true;
                 }
             }
+            listeners.forEach((fn) => fn());
+            if (invalid) return;
             onFinish?.({ ...values });
         },
     };
@@ -125,6 +147,7 @@ function FormItem<T extends FieldValue>(props: FormItemProps<T>) {
     const form = useFormContext();
     const field =
         useSyncExternalStore(form.subscribe, () => form.get(props.name)) ?? props.initialValue;
+    const hasError = useSyncExternalStore(form.subscribe, () => form.hasError(props.name)) ?? false;
 
     useEffect(() => {
         // Set the form with the initial value makes sure
@@ -139,7 +162,7 @@ function FormItem<T extends FieldValue>(props: FormItemProps<T>) {
     };
 
     return (
-        <label className={styles["item"]}>
+        <label className={[styles["item"], hasError && styles["error"]].join(" ")}>
             <p>
                 {props.required && <span className={styles["required"]}>*</span>}
                 <span>{props.label}</span>
