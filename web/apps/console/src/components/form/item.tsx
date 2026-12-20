@@ -19,11 +19,8 @@ export function FormItem<T extends FieldValue>(props: FormItemProps<T>) {
     const hasError = useSyncExternalStore(form.subscribe, () => form.hasError(props.name)) ?? false;
 
     useEffect(() => {
-        // Set the form with the initial value makes sure
-        // there is the property of this field in the form data.
-        form.set(props.name, props.initialValue);
-        return form.register(props.name, props.rules ?? {});
-    }, [form, props.name]);
+        return form.register(props.name, props.initialValue, props.rules ?? {});
+    }, [form, props.name, props.initialValue, props.rules]);
 
     return (
         <label className={[styles["item"], hasError && styles["error"]].join(" ")}>

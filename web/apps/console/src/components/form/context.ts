@@ -32,9 +32,22 @@ export function createForm<T extends Fields>(): FormInstance<T> {
             listeners.forEach((cb) => cb());
         },
 
-        register(name, r) {
+        register(name, value, r) {
             rules.set(name, r);
-            return () => rules.delete(name);
+            values[name] = value;
+
+            return () => {
+                // Clean up these all closures for avoiding memory leakages.
+                // But actually I don't need to worry about this.
+                // Once the page (organization page) is unmounted,
+                // the whole form instance is unreachable then,
+                // and these closures get garbage collected.
+                // And this small, simple form doesnt create
+                // too much objects in the memory.
+                rules.delete(name);
+                errors.delete(name);
+                delete values[name];
+            };
         },
         hasError(name) {
             return errors.has(name);

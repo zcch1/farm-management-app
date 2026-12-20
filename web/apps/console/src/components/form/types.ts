@@ -22,7 +22,11 @@ export type FormInstance<T extends Fields> = {
     get<K extends keyof T>(name: K): T[K];
     set<K extends keyof T>(name: K, value: T[K]): void;
 
-    register: (name: keyof T, rules: FormItemRules) => SyncExternalStoreCleanup;
+    register<K extends keyof T>(
+        name: K,
+        value: T[K],
+        rules: FormItemRules,
+    ): SyncExternalStoreCleanup;
     hasError: (name: keyof T) => boolean;
 
     subscribe: (cb: SyncExternalStoreCallback) => SyncExternalStoreCleanup;
@@ -46,7 +50,7 @@ export type AnyFormInstance = {
     get(name: string): unknown;
     set(name: string, value: unknown): void;
 
-    register: (name: string, rules: FormItemRules) => SyncExternalStoreCleanup;
+    register(name: string, value: unknown, rules: FormItemRules): SyncExternalStoreCleanup;
     hasError: (name: string) => boolean;
 
     subscribe: (cb: SyncExternalStoreCallback) => SyncExternalStoreCleanup;
