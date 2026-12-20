@@ -11,7 +11,8 @@
 
     --gap: 10px;
     --round-sm: 10px;
-    --round-lg: 20px;
+    --round-lg: 0;
+    /* --round-lg: 20px; */
 
     --fs-sm: 12px;
     --fs-md: 14px;
@@ -38,6 +39,10 @@ input,
 button {
     border-radius: 0;
     border: 1px solid silver;
+}
+
+input:focus {
+    outline: none;
 }
 
 table {

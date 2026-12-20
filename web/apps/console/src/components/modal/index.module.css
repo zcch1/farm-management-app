@@ -35,6 +35,9 @@
 }
 .container .panel .content {
     flex: 1 0;
+
+    max-height: 200px;
+    overflow-y: scroll;
 }
 .container .panel .actions {
     display: flex;
