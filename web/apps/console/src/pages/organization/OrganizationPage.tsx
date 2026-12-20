@@ -117,22 +117,21 @@ export default function OrganizationPage() {
     // and to handle the validation errors.
     const onSubmitUpdate = async (fields: RequestUpdateOrganization) => {
         try {
-            setLoadingDelete(true);
+            setLoadingEdit(true);
             await service.patch<RequestUpdateOrganization, ResponseOrganization>(
                 `/api/organization/${editTargetId}`,
                 fields,
             );
             setIsOpenDeleteModal(false);
         } finally {
-            setLoadingDelete(false);
+            setLoadingEdit(false);
         }
     };
     const onSubmitError = (name: keyof RequestUpdateOrganization) => {
-        // TODO: handle this with like a message component?
         console.log(name);
     };
     const onConfirmEdit = async () => {
-        form.submit();
+        form.submit(onSubmitUpdate, onSubmitError);
     };
 
     // Register the event hooks to table items.
@@ -185,10 +184,7 @@ export default function OrganizationPage() {
                 onClose={() => setIsOpenEditModal(false)}>
                 {editTarget && (
                     <div key={editTarget.id}>
-                        <Form<RequestUpdateOrganization>
-                            form={form}
-                            onFinish={onSubmitUpdate}
-                            onError={onSubmitError}>
+                        <Form<RequestUpdateOrganization> form={form}>
                             <Form.Item
                                 name="name"
                                 label="Name"

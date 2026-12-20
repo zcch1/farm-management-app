@@ -1,12 +1,4 @@
-import {
-    createContext,
-    useContext,
-    useEffect,
-    useMemo,
-    useRef,
-    useState,
-    useSyncExternalStore,
-} from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import styles from "./index.module.css";
 
 type FieldValue = string | number | boolean;
@@ -15,21 +7,48 @@ type Fields = Record<string, FieldValue>;
 type SyncExternalStoreCallback = () => void;
 type SyncExternalStoreCleanup = () => void;
 
+// Let the caller deside the submit and validation failure events.
+// Such that we don't need to change the state of the form prop
+// in Form component instance then.
+// It better respects React's prop immutability.
+type FormFinishHandler<T extends Fields> = (values: T) => void;
+type FormErrorHandler<T extends Fields> = (name: keyof T) => void;
+
 // PERF: I'm not sure if this needs nested objects as the field values.
 type FormInstance<T extends Fields> = {
-    get: <K extends keyof T>(key: K) => T[K];
-    set: <K extends keyof T>(key: K, value: T[K]) => void;
-
+    get<K extends keyof T>(key: K): T[K];
+    set<K extends keyof T>(key: K, value: T[K]): void;
     register: (key: keyof T, isRequired: boolean) => SyncExternalStoreCleanup;
     subscribe: (cb: SyncExternalStoreCallback) => SyncExternalStoreCleanup;
-    submit: () => void;
-    onFinish?: (values: T) => void;
-    onError?: (name: keyof T) => void;
+    submit: (onFinish?: FormFinishHandler<T>, onError?: FormErrorHandler<T>) => void;
 };
 
+// NOTE: because of the contravariance of an arrow function type,
+// we cannot assign the `FormInstance` to the `AnyFormInstance`
+// while the `get` and the `set` is a function property type.
+
+// NOTE: the parameter type `T[K]` is narrower than `unknown`,
+// and you cannot assign a narrower parameter typed function
+// to a broader paramter typed function.
+
+// NOTE: method function type is bivariant out of the historical reason,
+// and ts compiler cannot ensure the safety of this kind of type.
+// This means the function is accepting both
+// the narrower and broader parameter types.
+
 // Context cannot have a generic type.
-type AnyFormInstance = FormInstance<any>;
+type AnyFormInstance = {
+    get(key: string): unknown;
+    set(key: string, value: unknown): void;
+    register: (key: string, isRequired: boolean) => SyncExternalStoreCleanup;
+    subscribe: (cb: SyncExternalStoreCallback) => SyncExternalStoreCleanup;
+    submit: (onFinish?: FormFinishHandler<any>, onError?: FormErrorHandler<any>) => void;
+};
 const FormContext = createContext<AnyFormInstance | null>(null);
+// So we create a erased context type and a typed hook.
+function useFormContext<T extends Fields>() {
+    return useContext(FormContext) as FormInstance<T>;
+}
 
 function createForm<T extends Fields>(): FormInstance<T> {
     const values = {} as T;
@@ -53,14 +72,14 @@ function createForm<T extends Fields>(): FormInstance<T> {
             listeners.add(cb);
             return () => listeners.delete(cb);
         },
-        submit() {
+        submit(onFinish, onError) {
             for (const key of required) {
                 if (values[key] === null || values[key] === undefined || values[key] === "") {
-                    api.onError?.(key);
+                    onError?.(key);
                     return;
                 }
             }
-            api.onFinish?.({ ...values });
+            onFinish?.({ ...values });
         },
     };
 
@@ -68,33 +87,18 @@ function createForm<T extends Fields>(): FormInstance<T> {
 }
 
 function useForm<T extends Fields>() {
-    const [form] = useState(createForm<T>());
-    return form;
+    const form = useRef<FormInstance<T>>(null);
+    if (!form.current) form.current = createForm<T>();
+    return form.current;
 }
 
 type FormProps<T extends Fields> = {
     form?: FormInstance<T>;
     children: React.ReactNode;
-    onFinish?: (fields: T) => void;
-    onError?: (name: keyof T) => void;
 };
 
 function Form<T extends Fields>(props: FormProps<T>) {
-    const form = useMemo(() => props.form ?? createForm(), []);
-    useEffect(() => {
-        // Error: This value cannot be modified
-        // Modifying component props or hook arguments is not allowed. Consider using a local variable instead.
-        // /Users/qdq/projects/farm-management-app/web/apps/console/src/components/form/index.tsx:81:5
-        //   79 |     const form = props.form ?? createForm();
-        // > 81 |     form.onFinish = props.onFinish;
-        //      |     ^^^^ value cannot be modified
-        //   82 |
-        //   83 |     return (
-        //   84 |         <FormContext.Provider value={form}></FormContext.Provider>
-        form.onFinish = props.onFinish;
-        form.onError = props.onError;
-    }, []);
-
+    const form = useMemo(() => props.form ?? createForm<T>(), []);
     return (
         <FormContext.Provider value={form}>
             <form
@@ -118,7 +122,7 @@ type FormItemProps<T extends FieldValue> = {
 };
 
 function FormItem<T extends FieldValue>(props: FormItemProps<T>) {
-    const form = useContext(FormContext)!;
+    const form = useFormContext();
     const field =
         useSyncExternalStore(form.subscribe, () => form.get(props.name)) ?? props.initialValue;
 
@@ -131,6 +135,11 @@ function FormItem<T extends FieldValue>(props: FormItemProps<T>) {
         form.register(props.name, requiredRef.current);
     }, [form, props.name]);
 
+    // Helper for ensuring the boolean and the string/number field type.
+    const isCheckbox = (f: FieldValue): f is boolean => {
+        return props.inputType === "checkbox";
+    };
+
     return (
         <label className={styles["item"]}>
             <p>
@@ -141,7 +150,7 @@ function FormItem<T extends FieldValue>(props: FormItemProps<T>) {
             {
                 // Distinguish the checkbox type and the other input type.
                 // PERF: maybe there are more specific input types need to be set.
-                props.inputType === "checkbox" ? (
+                isCheckbox(field) ? (
                     <input
                         type="checkbox"
                         checked={field}
