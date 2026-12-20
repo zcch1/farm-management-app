@@ -183,13 +183,13 @@ export default function OrganizationPage() {
                         <Form<RequestUpdateOrganization> form={form}>
                             <Form.Item
                                 name="name"
-                                label="Name"
+                                label="Name (min=3, max=30)"
                                 initialValue={editTarget.name}
                                 required
                             />
                             <Form.Item
                                 name="location"
-                                label="Location"
+                                label="Location (min=3, max=30)"
                                 initialValue={editTarget.location}
                                 required
                             />

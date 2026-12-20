@@ -9,9 +9,8 @@ Internal Types;
 Third Party Types;
 
 Monorepo Pacakges;
-Normal Packages;
-
 Third Party Libs;
+Normal Packages;
 
 Styles;
 ```
