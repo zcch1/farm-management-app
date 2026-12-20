@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import styles from "./index.module.css";
 
-type FieldValue = string | number | boolean;
+type FieldValue = string | number;
 type Fields = Record<string, FieldValue>;
 
 type SyncExternalStoreCallback = () => void;
@@ -138,7 +138,6 @@ function Form<T extends Fields>(props: FormProps<T>) {
 type FormItemProps<T extends FieldValue> = {
     name: string;
     label: string;
-    inputType: React.HTMLInputTypeAttribute;
     initialValue: T;
     required?: boolean;
 };
@@ -156,11 +155,6 @@ function FormItem<T extends FieldValue>(props: FormItemProps<T>) {
         return form.register(props.name, !!props.required);
     }, [form, props.name]);
 
-    // Helper for ensuring the boolean and the string/number field type.
-    const isCheckbox = (f: FieldValue): f is boolean => {
-        return props.inputType === "checkbox";
-    };
-
     return (
         <label className={[styles["item"], hasError && styles["error"]].join(" ")}>
             <p>
@@ -168,23 +162,14 @@ function FormItem<T extends FieldValue>(props: FormItemProps<T>) {
                 <span>{props.label}</span>
             </p>
 
-            {
-                // Distinguish the checkbox type and the other input type.
-                // PERF: maybe there are more specific input types need to be set.
-                isCheckbox(field) ? (
-                    <input
-                        type="checkbox"
-                        checked={field}
-                        onChange={(e) => form.set(props.name, e.target.checked)}
-                    />
-                ) : (
-                    <input
-                        type={props.inputType}
-                        value={field}
-                        onChange={(e) => form.set(props.name, e.target.value)}
-                    />
-                )
-            }
+            {/** PERF: maybe there are more specific input types need to be set. */}
+            {/** But now I'll just keep the text input 'cause it's simple. */}
+            {/** And the correct way is to use a children property for the content.*/}
+            <input
+                type="text"
+                value={field}
+                onChange={(e) => form.set(props.name, e.target.value)}
+            />
         </label>
     );
 }

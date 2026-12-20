@@ -184,14 +184,12 @@ export default function OrganizationPage() {
                             <Form.Item
                                 name="name"
                                 label="Name"
-                                inputType="text"
                                 initialValue={editTarget.name}
                                 required
                             />
                             <Form.Item
                                 name="location"
                                 label="Location"
-                                inputType="text"
                                 initialValue={editTarget.location}
                                 required
                             />
