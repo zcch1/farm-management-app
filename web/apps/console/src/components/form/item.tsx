@@ -8,18 +8,20 @@ import styles from "./index.module.css";
 type FormItemProps<T extends FieldValue> = {
     name: string;
     label: string;
-    initialValue: T;
+    initialValue?: T;
     rules?: FormItemRules;
 };
 
 export function FormItem<T extends FieldValue>(props: FormItemProps<T>) {
     const form = useFormContext();
     const field =
-        useSyncExternalStore(form.subscribe, () => form.get(props.name)) ?? props.initialValue;
+        useSyncExternalStore(form.subscribe, () => form.get(props.name)) ??
+        props.initialValue ??
+        "";
     const hasError = useSyncExternalStore(form.subscribe, () => form.hasError(props.name)) ?? false;
 
     useEffect(() => {
-        return form.register(props.name, props.initialValue, props.rules ?? {});
+        return form.register(props.name, props.initialValue ?? "", props.rules ?? {});
     }, [form, props.name, props.initialValue, props.rules]);
 
     return (

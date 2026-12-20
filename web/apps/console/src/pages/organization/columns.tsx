@@ -12,6 +12,8 @@ type Events = {
     onDelete: (id: string) => void;
 };
 
+// TODO: the ADMIN user of the organization.
+// There is only one ADMIN for one organization.
 export function getOrganizationTableColumns(e: Events): Columns<Organization, "action"> {
     return [
         {
@@ -54,8 +56,7 @@ export function getOrganizationTableColumns(e: Events): Columns<Organization, "a
 
                     <span
                         className={[styles["action"], styles["delete"]].join(" ")}
-                        onClick={() => e.onDelete(row.id)}
-                    >
+                        onClick={() => e.onDelete(row.id)}>
                         <Trash />
                     </span>
                 </>

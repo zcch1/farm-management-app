@@ -21,7 +21,10 @@ public class OrganizationService {
 
     public ResponsePage<ResponseOrganization> readList(int page, int size) {
         int totalRows = repo.selectCount();
-        int totalPages = totalRows / size + 1;
+
+        int mod = totalRows % size;
+        int div = totalRows / size;
+        int totalPages = mod == 0 ? div : (div + 1);
 
         List<Organization> rows = repo.selectByPageAndSize(page * size, size);
         List<ResponseOrganization> responseRows = rows.stream()

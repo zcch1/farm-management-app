@@ -11,7 +11,7 @@ export default function Layout() {
         <main className={styles["layout_main"]}>
             <Sidebar />
 
-            <section>
+            <section className={styles["app"]}>
                 <Outlet />
             </section>
         </main>

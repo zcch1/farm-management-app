@@ -113,6 +113,12 @@
     }
 }
 
+.app {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
 @media screen and (max-width: 800px) {
     .sidebar .navlink > span,
     .sidebar footer .info,

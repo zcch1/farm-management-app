@@ -30,3 +30,6 @@
 .button:disabled {
     cursor: not-allowed;
 }
+.button:disabled {
+    color: var(--color-gray);
+}

@@ -4,17 +4,18 @@ import type { ResponseOrganization } from "@web/service/dtos/organization";
 import type { RequestUpdateOrganization } from "@web/service/dtos/organization";
 
 import service from "@web/service";
+import { useEffect, useState } from "react";
 import Table from "@/components/table/Table";
 import Modal from "@/components/modal";
 import Form from "@/components/form";
+import Actions from "./Actions";
 import { getOrganizationTableColumns } from "./columns";
-
-import { useEffect, useState } from "react";
 
 import styles from "./index.module.css";
 
 const PAGE_SIZE = 20;
 
+// PERF: race conditions and loading for changing pages.
 export default function OrganizationPage() {
     // Pagination.
     const [page, setPage] = useState(0);
@@ -54,9 +55,6 @@ export default function OrganizationPage() {
     // Select the list items.
     const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
 
-    // TODO: batch edit and batch delete.
-    // TODO: create an organizaiton.
-
     // Organization item detail operation event hooks,
     // and related modal states.
     const onEnter = (id: string) => {
@@ -69,7 +67,10 @@ export default function OrganizationPage() {
     const updateTotals = (val: 1 | -1) => {
         const nextTotalRows = totalRows + val;
         setTotalRows(nextTotalRows);
-        setTotalPages((prev) => (prev % PAGE_SIZE) + 1);
+
+        const mod = nextTotalRows % PAGE_SIZE;
+        const div = Math.floor(nextTotalRows / PAGE_SIZE);
+        setTotalPages(mod === 0 ? div : div + 1);
     };
 
     // Delete an organization item.
@@ -106,16 +107,16 @@ export default function OrganizationPage() {
     // Edit or update an organization item.
     const form = Form.useForm<RequestUpdateOrganization>();
     const [isOpenEditModal, setIsOpenEditModal] = useState(false);
+    const [loadingEdit, setLoadingEdit] = useState(false);
     const [editTargetId, setEditTargetId] = useState<string>("");
     const editTarget = organizationList.find((o) => o.id === editTargetId);
-    const [loadingEdit, setLoadingEdit] = useState(false);
     const onEdit = (id: string) => {
         setIsOpenEditModal(true);
         setEditTargetId(id);
     };
     // Function to send the update request,
     // and to handle the validation errors.
-    const onConfirmEdit = async () => {
+    const onConfirmEdit = () => {
         form.submit(async (fields: RequestUpdateOrganization) => {
             try {
                 setLoadingEdit(true);
@@ -151,28 +152,38 @@ export default function OrganizationPage() {
 
     return (
         <>
-            <main className={styles["organization"]}>
+            <main className={styles["container"]}>
                 <h2>Organizations</h2>
 
-                <section className={[styles["container"], styles["table"]].join(" ")}>
-                    <Table
-                        cols={organizationTableColumns}
-                        rows={organizationList}
-                        totalRows={totalRows}
-                        page={page}
-                        totalPages={totalPages}
-                        pageSize={PAGE_SIZE}
-                        onPageChange={onPageChange}
-                        selectable
-                        selectedIds={selectedIds}
-                        onSelectionChange={setSelectedIds}
-                        loading={loadingOrganizationList}
-                        loadingFallback={<div>Loading...</div>}
-                        error={errorOrganizationList}
-                        errorFallback={<div>Failed to Fecth Data</div>}
-                        emptyFallback={<div>Nothing Found</div>}
-                    />
-                </section>
+                <Actions
+                    onCreate={(org) => {
+                        setOrganizationList((prev) => {
+                            const next = [...prev];
+                            next.pop();
+                            next.unshift(org);
+                            return next;
+                        });
+                        updateTotals(1);
+                    }}
+                />
+
+                <Table
+                    cols={organizationTableColumns}
+                    rows={organizationList}
+                    totalRows={totalRows}
+                    page={page}
+                    totalPages={totalPages}
+                    pageSize={PAGE_SIZE}
+                    onPageChange={onPageChange}
+                    selectable
+                    selectedIds={selectedIds}
+                    onSelectionChange={setSelectedIds}
+                    loading={loadingOrganizationList}
+                    loadingFallback={<div>Loading...</div>}
+                    error={errorOrganizationList}
+                    errorFallback={<div>Failed to Fecth Data</div>}
+                    emptyFallback={<div>Nothing Found</div>}
+                />
             </main>
 
             <Modal
