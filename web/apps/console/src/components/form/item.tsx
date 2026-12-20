@@ -1,21 +1,15 @@
-import type { FieldValue } from "./types";
+import type { FieldValue, FormItemRules } from "./types";
 
 import { useEffect, useSyncExternalStore } from "react";
 import { useFormContext } from "./context";
 
 import styles from "./index.module.css";
 
-// type FormItemRules = {
-//     required?: boolean;
-//     min?: number;
-//     max?: number;
-// };
 type FormItemProps<T extends FieldValue> = {
     name: string;
     label: string;
     initialValue: T;
-    // rule?: FormItemRules;
-    required?: boolean;
+    rules?: FormItemRules;
 };
 
 export function FormItem<T extends FieldValue>(props: FormItemProps<T>) {
@@ -28,13 +22,13 @@ export function FormItem<T extends FieldValue>(props: FormItemProps<T>) {
         // Set the form with the initial value makes sure
         // there is the property of this field in the form data.
         form.set(props.name, props.initialValue);
-        return form.register(props.name, !!props.required);
+        return form.register(props.name, props.rules ?? {});
     }, [form, props.name]);
 
     return (
         <label className={[styles["item"], hasError && styles["error"]].join(" ")}>
             <p>
-                {props.required && <span className={styles["required"]}>*</span>}
+                {props.rules?.required && <span className={styles["required"]}>*</span>}
                 <span>{props.label}</span>
             </p>
 

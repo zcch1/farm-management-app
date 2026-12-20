@@ -1,4 +1,10 @@
-import type { Fields, FormInstance, AnyFormInstance, SyncExternalStoreCallback } from "./types";
+import type {
+    Fields,
+    FormInstance,
+    AnyFormInstance,
+    SyncExternalStoreCallback,
+    FormItemRules,
+} from "./types";
 import { createContext, useContext, useRef } from "react";
 
 export const FormContext = createContext<AnyFormInstance | null>(null);
@@ -13,7 +19,7 @@ export function createForm<T extends Fields>(): FormInstance<T> {
     const listeners = new Set<SyncExternalStoreCallback>();
 
     // Validation.
-    const required = new Set<keyof T>();
+    const rules = new Map<keyof T, FormItemRules>();
     const errors = new Set<keyof T>();
 
     const api: FormInstance<T> = {
@@ -26,14 +32,14 @@ export function createForm<T extends Fields>(): FormInstance<T> {
             listeners.forEach((cb) => cb());
         },
 
+        register(name, r) {
+            rules.set(name, r);
+            return () => rules.delete(name);
+        },
         hasError(name) {
             return errors.has(name);
         },
 
-        register(name, isRequired) {
-            if (isRequired) required.add(name);
-            return () => required.delete(name);
-        },
         subscribe(cb) {
             listeners.add(cb);
             return () => listeners.delete(cb);
@@ -41,13 +47,19 @@ export function createForm<T extends Fields>(): FormInstance<T> {
         submit(onFinish) {
             errors.clear();
             let invalid = false;
-            for (const name of required) {
+
+            for (const [name, r] of rules) {
                 // PERF: more form validations.
-                if (isEmpty(values, name)) {
+                if (r.required && isEmpty(values[name])) {
+                    errors.add(name);
+                    invalid = true;
+                }
+                if (isInvalidLength(values[name], r.min, r.max)) {
                     errors.add(name);
                     invalid = true;
                 }
             }
+
             listeners.forEach((fn) => fn());
             if (invalid) return;
             onFinish?.({ ...values });
@@ -63,6 +75,11 @@ export function useForm<T extends Fields>() {
     return form.current;
 }
 
-function isEmpty<T extends Fields>(value: T, name: keyof T) {
-    return value[name] === null || value[name] === undefined || value[name] === "";
+type ValidatedValue = string | null | undefined;
+function isEmpty(value: ValidatedValue) {
+    return value === null || value === undefined || value === "";
+}
+function isInvalidLength(value: ValidatedValue, min: number = 0, max: number = 30) {
+    if (value === null || value === undefined) return true;
+    return value.length < min || value.length > max;
 }

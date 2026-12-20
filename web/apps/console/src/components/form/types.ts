@@ -1,4 +1,5 @@
-export type FieldValue = string | number;
+// PERF: how could the input value be number?
+export type FieldValue = string;
 export type Fields = Record<string, FieldValue>;
 
 export type SyncExternalStoreCallback = () => void;
@@ -10,12 +11,18 @@ export type SyncExternalStoreCleanup = () => void;
 // It better respects React's prop immutability.
 export type FormFinishHandler<T extends Fields> = (values: T) => void;
 
+export type FormItemRules = {
+    required?: boolean;
+    min?: number;
+    max?: number;
+};
+
 // PERF: I'm not sure if this needs nested objects as the field values.
 export type FormInstance<T extends Fields> = {
     get<K extends keyof T>(name: K): T[K];
     set<K extends keyof T>(name: K, value: T[K]): void;
 
-    register: (name: keyof T, isRequired: boolean) => SyncExternalStoreCleanup;
+    register: (name: keyof T, rules: FormItemRules) => SyncExternalStoreCleanup;
     hasError: (name: keyof T) => boolean;
 
     subscribe: (cb: SyncExternalStoreCallback) => SyncExternalStoreCleanup;
@@ -39,7 +46,7 @@ export type AnyFormInstance = {
     get(name: string): unknown;
     set(name: string, value: unknown): void;
 
-    register: (name: string, isRequired: boolean) => SyncExternalStoreCleanup;
+    register: (name: string, rules: FormItemRules) => SyncExternalStoreCleanup;
     hasError: (name: string) => boolean;
 
     subscribe: (cb: SyncExternalStoreCallback) => SyncExternalStoreCleanup;

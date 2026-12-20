@@ -185,13 +185,21 @@ export default function OrganizationPage() {
                                 name="name"
                                 label="Name (min=3, max=30)"
                                 initialValue={editTarget.name}
-                                required
+                                rules={{
+                                    required: true,
+                                    min: 3,
+                                    max: 30,
+                                }}
                             />
                             <Form.Item
                                 name="location"
                                 label="Location (min=3, max=30)"
                                 initialValue={editTarget.location}
-                                required
+                                rules={{
+                                    required: true,
+                                    min: 3,
+                                    max: 30,
+                                }}
                             />
                         </Form>
                     </div>
