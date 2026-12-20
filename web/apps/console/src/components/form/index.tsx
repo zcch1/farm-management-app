@@ -126,13 +126,11 @@ function FormItem<T extends FieldValue>(props: FormItemProps<T>) {
     const field =
         useSyncExternalStore(form.subscribe, () => form.get(props.name)) ?? props.initialValue;
 
-    // Set up the requried fields validation.
-    const requiredRef = useRef(!!props.required);
     useEffect(() => {
         // Set the form with the initial value makes sure
         // there is the property of this field in the form data.
-        form.set(props.name, field);
-        form.register(props.name, requiredRef.current);
+        form.set(props.name, props.initialValue);
+        return form.register(props.name, !!props.required);
     }, [form, props.name]);
 
     // Helper for ensuring the boolean and the string/number field type.
