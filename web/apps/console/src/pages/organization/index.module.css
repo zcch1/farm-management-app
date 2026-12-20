@@ -24,3 +24,7 @@
 .container .action.delete {
     color: var(--color-danger);
 }
+
+.container .batch_delete {
+    font-family: monospace;
+}

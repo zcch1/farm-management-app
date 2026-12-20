@@ -155,7 +155,7 @@ export default function Actions(props: Props) {
                 confirmable
                 onConfirm={onSubmitDelete}
                 onClose={() => setIsOpenDeleteModal(false)}>
-                <ul>
+                <ul className={styles["batch_delete"]}>
                     {[...props.selectedOids].map((id) => (
                         <li key={id}>{id}</li>
                     ))}
