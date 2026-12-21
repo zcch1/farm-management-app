@@ -162,6 +162,10 @@ export default function OrganizationPage() {
                     onCreate={(org) => {
                         setOrganizationList((prev) => {
                             const next = [...prev];
+                            // FIX: 1. when the total row number is smaller than 20,
+                            // we don't pop the last value.
+                            // 2. when the current page is not the first page,
+                            // we need to go back to first page then update the list.
                             next.pop();
                             next.unshift(org);
                             return next;
@@ -207,7 +211,8 @@ export default function OrganizationPage() {
                 loading={loadingEdit}
                 confirmable
                 onConfirm={onConfirmEdit}
-                onClose={() => setIsOpenEditModal(false)}>
+                onClose={() => setIsOpenEditModal(false)}
+            >
                 {editTarget && (
                     <div key={editTarget.id}>
                         <Form<RequestUpdateOrganization> form={form}>
