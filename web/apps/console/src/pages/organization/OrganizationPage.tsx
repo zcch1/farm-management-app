@@ -3,17 +3,16 @@ import type { Organization } from "@web/service/models/organization";
 import type { ResponseOrganization } from "@web/service/dtos/organization";
 import type { RequestUpdateOrganization } from "@web/service/dtos/organization";
 
-import service from "@web/service";
-import { useEffect, useState } from "react";
 import Table from "@/components/table/Table";
 import Modal from "@/components/modal";
 import Form from "@/components/form";
-import Actions from "./Actions";
+import Create from "./actions/Create";
+import service from "@web/service";
 import { getOrganizationTableColumns } from "./columns";
+import { PAGE_SIZE } from "@/constants";
+import { useEffect, useState } from "react";
 
 import styles from "./index.module.css";
-
-const PAGE_SIZE = 20;
 
 // PERF: race conditions and loading for changing pages.
 export default function OrganizationPage() {
@@ -104,7 +103,7 @@ export default function OrganizationPage() {
         }
     };
 
-    // Edit or update an organization item.
+    // Update an organization item.
     const form = Form.useForm<RequestUpdateOrganization>();
     const [isOpenEditModal, setIsOpenEditModal] = useState(false);
     const [loadingEdit, setLoadingEdit] = useState(false);
@@ -114,8 +113,7 @@ export default function OrganizationPage() {
         setIsOpenEditModal(true);
         setEditTargetId(id);
     };
-    // Function to send the update request,
-    // and to handle the validation errors.
+    // Function to send the update request.
     const onConfirmEdit = () => {
         form.submit(async (fields: RequestUpdateOrganization) => {
             try {
@@ -157,26 +155,28 @@ export default function OrganizationPage() {
             <main className={styles["container"]}>
                 <h2>Organizations</h2>
 
-                <Actions
-                    selectedOids={selectedIds}
-                    onCreate={(org) => {
-                        setOrganizationList((prev) => {
-                            const next = [...prev];
-                            // FIX: 1. when the total row number is smaller than 20,
-                            // we don't pop the last value.
-                            // 2. when the current page is not the first page,
-                            // we need to go back to first page then update the list.
-                            next.pop();
-                            next.unshift(org);
-                            return next;
-                        });
-                        updateTotals(1);
-                    }}
-                    onUpdate={(orgs) => {
-                        const map = new Map(orgs.map((org) => [org.id, org]));
-                        setOrganizationList((prev) => prev.map((org) => map.get(org.id) ?? org));
-                    }}
-                />
+                <section className={styles["batch_actions"]}>
+                    <h4>- Actions</h4>
+
+                    <Create
+                        onCreate={(org) => {
+                            setOrganizationList((prev) => {
+                                const next = [...prev];
+                                // FIX: 1. when the total row number is smaller than 20,
+                                // we don't pop the last value.
+                                // 2. when the current page is not the first page,
+                                // we need to go back to first page then update the list.
+                                next.pop();
+                                next.unshift(org);
+                                return next;
+                            });
+                            updateTotals(1);
+                        }}
+                    />
+
+                    {/** <BatchUpdate /> */}
+                    {/** <BatchDelete /> */}
+                </section>
 
                 <Table
                     cols={organizationTableColumns}

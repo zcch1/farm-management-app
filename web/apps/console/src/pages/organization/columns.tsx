@@ -56,7 +56,8 @@ export function getOrganizationTableColumns(e: Events): Columns<Organization, "a
 
                     <span
                         className={[styles["action"], styles["delete"]].join(" ")}
-                        onClick={() => e.onDelete(row.id)}>
+                        onClick={() => e.onDelete(row.id)}
+                    >
                         <Trash />
                     </span>
                 </>
