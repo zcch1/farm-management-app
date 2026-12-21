@@ -7,7 +7,7 @@ type ColumnDef<T extends RowBaseType, K extends string = never> = {
     key: (keyof T & string) | K;
     width?: number;
     head: () => React.ReactNode;
-    body: (row: T) => React.ReactNode;
+    body: (row: T, index: number) => React.ReactNode;
 };
 type RowBaseType = {
     id: string;
@@ -105,10 +105,9 @@ export default function Table<T extends RowBaseType, K extends string = never>(p
     // Calculate the minimum width of the table,
     // make the table scrollable
     // when the screen width is smaller than that,
-    const totalWidth = props.cols.reduce(
-        (acc, cur) => acc + (cur.width ?? DEFAULT_COLUMN_WIDTH),
-        0,
-    );
+    const totalWidth =
+        props.cols.reduce((acc, cur) => acc + (cur.width ?? DEFAULT_COLUMN_WIDTH), 0) +
+        CHECKBOX_WIDTH;
 
     return (
         <div className={styles["container"]}>
@@ -143,13 +142,13 @@ export default function Table<T extends RowBaseType, K extends string = never>(p
                         <table>
                             {renderColgroup()}
                             <tbody>
-                                {props.rows.map((r) => (
+                                {props.rows.map((r, idx) => (
                                     <tr key={r.id}>
                                         {props.selectable && renderItemCheckbox(r.id)}
                                         {props.cols.map((c) => (
                                             <td key={c.key}>
                                                 <div className={styles["td_content"]}>
-                                                    {c.body(r)}
+                                                    {c.body(r, idx)}
                                                 </div>
                                             </td>
                                         ))}
