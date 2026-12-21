@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import styles from "./index.module.css";
+import Pagination from "./Pagination";
 
 // Table types including columns and rows.
 type ColumnDef<T extends RowBaseType, K extends string = never> = {
@@ -19,17 +19,18 @@ export type Columns<T extends RowBaseType, K extends string = never> = ColumnDef
 type Props<T extends RowBaseType, K extends string = never> = {
     cols: Columns<T, K>;
     rows: T[];
-    totalRows: number;
 
     page: number;
     pageSize: number;
-    totalPages: number;
+    totalRows: number;
     onPageChange: (nextPage: number) => void;
 
     loading?: boolean;
     loadingFallback?: React.ReactNode;
+
     error?: boolean;
     errorFallback?: React.ReactNode;
+
     emptyFallback?: React.ReactNode;
 
     selectable?: boolean;
@@ -44,6 +45,11 @@ const CHECKBOX_WIDTH = 13 + 10;
 export default function Table<T extends RowBaseType, K extends string = never>(props: Props<T, K>) {
     const rowSize = props.rows.length;
     const idsSize = props.selectedIds?.size ?? 0;
+
+    // Calculate the total pages.
+    const mod = props.totalRows % props.pageSize;
+    const div = Math.floor(props.totalRows / props.pageSize);
+    const totalPages = mod === 0 ? div : div + 1;
 
     // Head checkbox status, including on/off/indeterminate.
     const allChecked = rowSize > 0 && rowSize === idsSize;
@@ -89,7 +95,11 @@ export default function Table<T extends RowBaseType, K extends string = never>(p
                 onChange={() => {
                     if (!props.selectedIds || !props.onSelectionChange) return;
                     const next = new Set(props.selectedIds);
-                    next.has(id) ? next.delete(id) : next.add(id);
+                    if (next.has(id)) {
+                        next.delete(id);
+                    } else {
+                        next.add(id);
+                    }
                     props.onSelectionChange(next);
                 }}
             />
@@ -103,18 +113,6 @@ export default function Table<T extends RowBaseType, K extends string = never>(p
         (acc, cur) => acc + (cur.width ?? DEFAULT_COLUMN_WIDTH),
         0,
     );
-
-    // Render the footer.
-    // Selected rows count.
-    // Pagination.
-    const toPrevPage = () => {
-        if (props.page === 0) return;
-        props.onPageChange(props.page - 1);
-    };
-    const toNextPage = () => {
-        if (props.page + 1 === props.totalPages) return;
-        props.onPageChange(props.page + 1);
-    };
 
     return (
         <div className={styles["container"]}>
@@ -179,23 +177,12 @@ export default function Table<T extends RowBaseType, K extends string = never>(p
                     </span>
                 </div>
 
-                <div className={styles["pagination"]}>
-                    <ChevronLeft
-                        className={props.page === 0 ? styles["disabled"] : ""}
-                        onClick={toPrevPage}
-                    />
-
-                    <span>
-                        {props.page + 1} / {props.totalPages}
-                    </span>
-
-                    <ChevronRight
-                        className={props.page + 1 === props.totalPages ? styles["disabled"] : ""}
-                        onClick={toNextPage}
-                    />
-
-                    <span>{props.pageSize} / Page</span>
-                </div>
+                <Pagination
+                    page={props.page}
+                    pageSize={props.pageSize}
+                    totalPages={totalPages}
+                    onPageChange={props.onPageChange}
+                />
             </footer>
         </div>
     );
