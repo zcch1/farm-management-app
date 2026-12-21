@@ -16,6 +16,7 @@ import styles from "./index.module.css";
 export default function OrganizationPage() {
     const {
         page,
+        totalPages,
         totalRows,
 
         organizations,
@@ -45,12 +46,18 @@ export default function OrganizationPage() {
     };
 
     const [deleteTargetId, setDeleteTargetId] = useState<string>("");
-    const onDelete = (id: string) => removeOrganization(id);
+    const onDelete = async () => {
+        await removeOrganization();
+        setDeleteTargetId("");
+    };
     const onCloseDelete = () => setDeleteTargetId("");
 
     const [updateTargetId, setUpdateTargetId] = useState<string>("");
     const updateTarget = organizations.find((org) => org.id === updateTargetId);
-    const onUpdate = (org: Organization) => replaceOrganization(org);
+    const onUpdate = (org: Organization) => {
+        replaceOrganization(org);
+        setUpdateTargetId("");
+    };
     const onCloseUpdate = () => setUpdateTargetId("");
 
     // Register the event hooks to table items.
@@ -80,6 +87,7 @@ export default function OrganizationPage() {
                     // ...
                     page={page}
                     pageSize={PAGE_SIZE}
+                    totalPages={totalPages}
                     totalRows={totalRows}
                     onPageChange={onPageChange}
                     // ...

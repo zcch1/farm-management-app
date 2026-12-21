@@ -22,14 +22,11 @@ export default function Create(props: Props) {
             setLoadingCreate(true);
             // PERF: catch the request errors.
             try {
-                const resp = await service.post<RequestCreateOrganization, Organization>(
-                    "/api/organization",
-                    {
-                        body: fields,
-                    },
-                );
+                await service.post<RequestCreateOrganization, Organization>("/api/organization", {
+                    body: fields,
+                });
                 setIsOpenCreateModal(false);
-                await props.onCreate(resp);
+                await props.onCreate();
                 createForm.cleanup();
             } finally {
                 setLoadingCreate(false);
@@ -49,8 +46,7 @@ export default function Create(props: Props) {
                 loading={loadingCreate}
                 confirmable
                 onConfirm={onSubmitCreate}
-                onClose={() => setIsOpenCreateModal(false)}
-            >
+                onClose={() => setIsOpenCreateModal(false)}>
                 <Form form={createForm}>
                     <Form.Item name="name" label="Name (min=3, max=30)" rules={FORM_TEXT_RULE} />
                     <Form.Item

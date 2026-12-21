@@ -8,19 +8,13 @@ import { useEffect, useState } from "react";
 export function useOrganizationList() {
     // Pagination.
     const [page, setPage] = useState(0);
+    const [totalPages, setTotalPages] = useState(0);
     const [totalRows, setTotalRows] = useState(0);
 
     // Organization list state and table status states.
     const [organizations, setOrganizations] = useState<Organization[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(false);
-
-    // Use 1 when create a new organization,
-    // and -1 when delete one.
-    const updateTotals = (val: 1 | -1) => {
-        const nextTotalRows = totalRows + val;
-        setTotalRows(nextTotalRows);
-    };
 
     const fetchList = async (page: number) => {
         setLoading(true);
@@ -29,6 +23,7 @@ export function useOrganizationList() {
                 `/api/organization/list?page=${page}&size=${PAGE_SIZE}`,
             );
 
+            setTotalPages(resp.total_pages);
             setTotalRows(resp.total_rows);
             setOrganizations(resp.rows);
         } catch {
@@ -42,25 +37,20 @@ export function useOrganizationList() {
     }, [page]);
 
     // Expose some helpers to update the organizations
-    // instead of calling `setOrganizations` directly.
+    // instead of calling `setState` directly.
     const addOrganization = async () => {
         setPage(0);
         await fetchList(0);
     };
 
-    // TODO: update this with a new request.
-    const removeOrganization = (id: string) => {
-        // Remove the target ID from the original organization list state.
-        setOrganizations((prev) => {
-            const next: Organization[] = [];
-            for (let i = 0; i < prev.length; i++) {
-                if (prev[i].id === id) continue;
-                next.push(prev[i]);
-            }
-            return next;
-        });
-        // Also need to change the total rows and total pages.
-        updateTotals(-1);
+    const removeOrganization = async () => {
+        // Minus the page when the current page is the last page,
+        // and the last page has only one row of data.
+        const shouldChangePage = page === totalPages - 1 && totalRows % PAGE_SIZE === 1;
+        const nextPage = shouldChangePage ? page - 1 : page;
+
+        setPage(nextPage);
+        await fetchList(nextPage);
     };
 
     const replaceOrganization = (org: Organization) => {
@@ -78,6 +68,7 @@ export function useOrganizationList() {
 
     return {
         page,
+        totalPages,
         totalRows,
 
         organizations,

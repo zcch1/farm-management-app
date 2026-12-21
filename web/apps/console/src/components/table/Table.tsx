@@ -22,6 +22,7 @@ type Props<T extends RowBaseType, K extends string = never> = {
 
     page: number;
     pageSize: number;
+    totalPages: number;
     totalRows: number;
     onPageChange: (nextPage: number) => void;
 
@@ -45,11 +46,6 @@ const CHECKBOX_WIDTH = 13 + 10;
 export default function Table<T extends RowBaseType, K extends string = never>(props: Props<T, K>) {
     const rowSize = props.rows.length;
     const idsSize = props.selectedIds?.size ?? 0;
-
-    // Calculate the total pages.
-    const mod = props.totalRows % props.pageSize;
-    const div = Math.floor(props.totalRows / props.pageSize);
-    const totalPages = mod === 0 ? div : div + 1;
 
     // Head checkbox status, including on/off/indeterminate.
     const allChecked = rowSize > 0 && rowSize === idsSize;
@@ -180,7 +176,7 @@ export default function Table<T extends RowBaseType, K extends string = never>(p
                 <Pagination
                     page={props.page}
                     pageSize={props.pageSize}
-                    totalPages={totalPages}
+                    totalPages={props.totalPages}
                     onPageChange={props.onPageChange}
                 />
             </footer>
