@@ -9,7 +9,7 @@ import Form from "@/components/form";
 import Create from "./actions/Create";
 import service from "@web/service";
 import { getOrganizationTableColumns } from "./columns";
-import { PAGE_SIZE } from "@/constants";
+import { FORM_TEXT_RULE, PAGE_SIZE } from "@/constants";
 import { useEffect, useState } from "react";
 
 import styles from "./index.module.css";
@@ -220,21 +220,13 @@ export default function OrganizationPage() {
                                 name="name"
                                 label="Name (min=3, max=30)"
                                 initialValue={editTarget.name}
-                                rules={{
-                                    required: true,
-                                    min: 3,
-                                    max: 30,
-                                }}
+                                rules={FORM_TEXT_RULE}
                             />
                             <Form.Item
                                 name="location"
                                 label="Location (min=3, max=30)"
                                 initialValue={editTarget.location}
-                                rules={{
-                                    required: true,
-                                    min: 3,
-                                    max: 30,
-                                }}
+                                rules={FORM_TEXT_RULE}
                             />
                         </Form>
                     </div>
