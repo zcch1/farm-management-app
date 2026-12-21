@@ -10,7 +10,7 @@ import { useState } from "react";
 import { ListPlus } from "lucide-react";
 
 type Props = {
-    onCreate: (org: Organization) => void;
+    onCreate: () => Promise<void>;
 };
 
 export default function Create(props: Props) {
@@ -29,7 +29,7 @@ export default function Create(props: Props) {
                     },
                 );
                 setIsOpenCreateModal(false);
-                props.onCreate(resp);
+                await props.onCreate(resp);
                 createForm.cleanup();
             } finally {
                 setLoadingCreate(false);

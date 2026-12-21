@@ -40,7 +40,9 @@ export default function OrganizationPage() {
         console.log(`ENTER: ${id}`);
     };
 
-    const onCreate = (org: Organization) => addOrganization(org);
+    const onCreate = async () => {
+        await addOrganization();
+    };
 
     const [deleteTargetId, setDeleteTargetId] = useState<string>("");
     const onDelete = (id: string) => removeOrganization(id);

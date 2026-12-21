@@ -22,40 +22,33 @@ export function useOrganizationList() {
         setTotalRows(nextTotalRows);
     };
 
-    useEffect(() => {
-        const fetchList = async (page: number, size: number) => {
-            try {
-                const resp = await service.get<ResponsePage<Organization>>(
-                    `/api/organization/list?page=${page}&size=${size}`,
-                );
+    const fetchList = async (page: number) => {
+        setLoading(true);
+        try {
+            const resp = await service.get<ResponsePage<Organization>>(
+                `/api/organization/list?page=${page}&size=${PAGE_SIZE}`,
+            );
 
-                setTotalRows(resp.total_rows);
-                setOrganizations(resp.rows);
-            } catch {
-                setError(true);
-            } finally {
-                setLoading(false);
-            }
-        };
-        fetchList(page, PAGE_SIZE);
+            setTotalRows(resp.total_rows);
+            setOrganizations(resp.rows);
+        } catch {
+            setError(true);
+        } finally {
+            setLoading(false);
+        }
+    };
+    useEffect(() => {
+        fetchList(page);
     }, [page]);
 
     // Expose some helpers to update the organizations
     // instead of calling `setOrganizations` directly.
-    const addOrganization = (org: Organization) => {
-        setOrganizations((prev) => {
-            const next = [...prev];
-            // FIX: 1. when the total row number is smaller than 20,
-            // we don't pop the last value.
-            // 2. when the current page is not the first page,
-            // we need to go back to first page then update the list.
-            next.pop();
-            next.unshift(org);
-            return next;
-        });
-        updateTotals(1);
+    const addOrganization = async () => {
+        setPage(0);
+        await fetchList(0);
     };
 
+    // TODO: update this with a new request.
     const removeOrganization = (id: string) => {
         // Remove the target ID from the original organization list state.
         setOrganizations((prev) => {
