@@ -5,3 +5,5 @@ export const FORM_TEXT_RULE = {
 };
 
 export const PAGE_SIZE = 20;
+
+export const USER_ROLES = ["USER", "COLLECTOR", "ADMIN", "ROOT"] as const;

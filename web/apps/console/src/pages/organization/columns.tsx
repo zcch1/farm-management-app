@@ -14,14 +14,8 @@ type Events = {
 
 // TODO: the ADMIN user of the organization.
 // There is only one ADMIN for one organization.
-export function getOrganizationTableColumns(e: Events): Columns<Organization, "number" | "action"> {
+export function getOrganizationTableColumns(e: Events): Columns<Organization, "action"> {
     return [
-        {
-            key: "number",
-            width: 45,
-            head: () => <span>No.</span>,
-            body: (_, idx) => <span>{(idx + 1).toString().padStart(2, "0")}</span>,
-        },
         {
             key: "id",
             width: 80,

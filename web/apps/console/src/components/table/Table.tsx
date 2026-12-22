@@ -1,4 +1,3 @@
-import { useEffect, useRef } from "react";
 import styles from "./index.module.css";
 import Pagination from "./Pagination";
 
@@ -33,81 +32,29 @@ type Props<T extends RowBaseType, K extends string = never> = {
     errorFallback?: React.ReactNode;
 
     emptyFallback?: React.ReactNode;
-
-    selectable?: boolean;
-    selectedIds?: Set<T["id"]>;
-    onSelectionChange?: (ids: Set<string>) => void;
 };
 
 const DEFAULT_COLUMN_WIDTH = 80;
-// Input checkbox size and 10px left margin.
-const CHECKBOX_WIDTH = 13 + 10;
 
 export default function Table<T extends RowBaseType, K extends string = never>(props: Props<T, K>) {
     const rowSize = props.rows.length;
-    const idsSize = props.selectedIds?.size ?? 0;
-
-    // Head checkbox status, including on/off/indeterminate.
-    const allChecked = rowSize > 0 && rowSize === idsSize;
-    const someChecked = idsSize > 0 && !allChecked;
-
-    const headCheckboxRef = useRef<HTMLInputElement>(null);
-    useEffect(() => {
-        if (!headCheckboxRef.current) return;
-        headCheckboxRef.current.indeterminate = someChecked;
-    }, [someChecked]);
 
     // Layouts.
-    // Checkbox for head and table body items.
     const renderColgroup = () => (
         <colgroup>
-            {props.selectable && <col style={{ width: CHECKBOX_WIDTH }} />}
             {props.cols.map((c) => (
                 <col key={c.key} style={{ width: c.width ?? DEFAULT_COLUMN_WIDTH }} />
             ))}
         </colgroup>
     );
-    const renderHeadCheckbox = () => (
-        <th>
-            <input
-                ref={headCheckboxRef}
-                type="checkbox"
-                checked={allChecked}
-                onChange={() => {
-                    if (allChecked) {
-                        props.onSelectionChange?.(new Set());
-                        return;
-                    }
-                    props.onSelectionChange?.(new Set(props.rows.map((r) => r.id)));
-                }}
-            />
-        </th>
-    );
-    const renderItemCheckbox = (id: RowBaseType["id"]) => (
-        <td>
-            <input
-                type="checkbox"
-                checked={props.selectedIds?.has(id)}
-                onChange={() => {
-                    if (!props.selectedIds || !props.onSelectionChange) return;
-                    const next = new Set(props.selectedIds);
-                    if (next.has(id)) {
-                        next.delete(id);
-                    } else {
-                        next.add(id);
-                    }
-                    props.onSelectionChange(next);
-                }}
-            />
-        </td>
-    );
 
     // Calculate the minimum width of the table,
     // make the table scrollable
     // when the screen width is smaller than that,
-    const totalWidth =
-        props.cols.reduce((acc, cur) => acc + (cur.width ?? DEFAULT_COLUMN_WIDTH), 0) +
-        CHECKBOX_WIDTH;
+    const totalWidth = props.cols.reduce(
+        (acc, cur) => acc + (cur.width ?? DEFAULT_COLUMN_WIDTH),
+        0,
+    );
 
     return (
         <div className={styles["container"]}>
@@ -122,7 +69,6 @@ export default function Table<T extends RowBaseType, K extends string = never>(p
                     {renderColgroup()}
                     <thead>
                         <tr>
-                            {props.selectable && renderHeadCheckbox()}
                             {props.cols.map((c) => (
                                 <th key={c.key}>
                                     <div className={styles["th_content"]}>{c.head()}</div>
@@ -144,7 +90,6 @@ export default function Table<T extends RowBaseType, K extends string = never>(p
                             <tbody>
                                 {props.rows.map((r, idx) => (
                                     <tr key={r.id}>
-                                        {props.selectable && renderItemCheckbox(r.id)}
                                         {props.cols.map((c) => (
                                             <td key={c.key}>
                                                 <div className={styles["td_content"]}>
@@ -166,10 +111,8 @@ export default function Table<T extends RowBaseType, K extends string = never>(p
 
             <footer>
                 <div>
-                    <span>Selected: </span>
-                    <span>
-                        {idsSize} / {props.totalRows}
-                    </span>
+                    <span>Total: </span>
+                    <span>{props.totalRows}</span>
                 </div>
 
                 <Pagination

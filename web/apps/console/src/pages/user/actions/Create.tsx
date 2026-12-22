@@ -1,0 +1,70 @@
+import type { RequestCreateUser } from "@web/service/dtos/user";
+import type { User } from "@web/service/models/user";
+
+import Button from "@/components/button";
+import Modal from "@/components/modal";
+import Form from "@/components/form";
+import service from "@web/service";
+import { FORM_TEXT_RULE } from "@/constants";
+import { useState } from "react";
+import { ListPlus } from "lucide-react";
+
+const EMAIL_RULE = { required: true, min: 3, max: 50 };
+
+type Props = {
+    onCreate: () => Promise<void>;
+};
+
+export default function Create(props: Props) {
+    const createForm = Form.useForm<RequestCreateUser>();
+    const [isOpenCreateModal, setIsOpenCreateModal] = useState(false);
+    const [loadingCreate, setLoadingCreate] = useState(false);
+    const onSubmitCreate = () => {
+        createForm.submit(async (fields: RequestCreateUser) => {
+            setLoadingCreate(true);
+            // PERF: catch the request errors.
+            try {
+                await service.post<RequestCreateUser, User>("/api/user", {
+                    body: fields,
+                });
+                setIsOpenCreateModal(false);
+                await props.onCreate();
+                createForm.cleanup();
+            } finally {
+                setLoadingCreate(false);
+            }
+        });
+    };
+
+    return (
+        <>
+            <Button onClick={() => setIsOpenCreateModal(true)}>
+                <ListPlus />
+            </Button>
+
+            <Modal
+                title="Create A User"
+                isOpen={isOpenCreateModal}
+                loading={loadingCreate}
+                confirmable
+                onConfirm={onSubmitCreate}
+                onClose={() => setIsOpenCreateModal(false)}>
+                <Form form={createForm}>
+                    <Form.Item
+                        name="email"
+                        label="Email"
+                        type="email"
+                        rules={EMAIL_RULE}
+                    />
+                    <Form.Item
+                        name="password"
+                        label="Password (min=3, max=30)"
+                        type="password"
+                        rules={FORM_TEXT_RULE}
+                    />
+                    <Form.Item name="name" label="Name (min=3, max=30)" rules={FORM_TEXT_RULE} />
+                </Form>
+            </Modal>
+        </>
+    );
+}

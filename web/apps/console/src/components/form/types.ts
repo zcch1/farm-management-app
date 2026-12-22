@@ -17,6 +17,8 @@ export type FormItemRules = {
     max?: number;
 };
 
+export type FormItemInputType = "text" | "password" | "email";
+
 // PERF: I'm not sure if this needs nested objects as the field values.
 export type FormInstance<T extends Fields> = {
     get<K extends keyof T>(name: K): T[K];

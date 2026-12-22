@@ -30,12 +30,6 @@
     overflow-y: scroll;
 }
 
-.table table input {
-    display: block;
-    margin: 0;
-    margin-left: var(--gap);
-}
-
 /* `td` and `th` eat 2px with default padding. */
 .table td,
 .table th {

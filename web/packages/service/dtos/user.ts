@@ -1,11 +1,11 @@
-import type { User, UserRole } from "../models/user";
+import type { UserRole } from "../models/user";
 
 export type RequestCreateUser = {
-    organization_id: string;
+    organization_id?: string;
     email: string;
     password: string;
     name: string;
-    role: UserRole;
+    role?: UserRole;
 };
 
 export type RequestUpdatePassword = {
@@ -13,9 +13,9 @@ export type RequestUpdatePassword = {
     new_password: string;
 };
 
-export type RquestUpdateUser = {
-    organization_id: string;
-    email: string;
-    name: string;
-    role: UserRole;
+export type RequestUpdateUser = {
+    organization_id?: string;
+    email?: string;
+    name?: string;
+    role?: UserRole;
 };

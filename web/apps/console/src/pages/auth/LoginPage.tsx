@@ -1,5 +1,5 @@
 import type { RequestAuthLogin } from "@web/service/dtos/auth";
-import type { ResponseUser } from "@web/service/dtos/user";
+import type { User } from "@web/service/models/user";
 
 import { useState } from "react";
 
@@ -65,7 +65,7 @@ export default function LoginPage() {
         }
 
         try {
-            const resp = await service.post<RequestAuthLogin, ResponseUser>("/api/auth/login", {
+            const resp = await service.post<RequestAuthLogin, User>("/api/auth/login", {
                 body: {
                     email,
                     password,

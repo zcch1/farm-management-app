@@ -1,4 +1,4 @@
-import type { FieldValue, FormItemRules } from "./types";
+import type { FieldValue, FormItemRules, FormItemInputType } from "./types";
 
 import { useEffect, useSyncExternalStore } from "react";
 import { useFormContext } from "./context";
@@ -10,6 +10,9 @@ type FormItemProps<T extends FieldValue> = {
     label: string;
     initialValue?: T;
     rules?: FormItemRules;
+    type?: FormItemInputType;
+    // Render a select when options are provided.
+    options?: readonly string[];
 };
 
 export function FormItem<T extends FieldValue>(props: FormItemProps<T>) {
@@ -31,14 +34,21 @@ export function FormItem<T extends FieldValue>(props: FormItemProps<T>) {
                 <span>{props.label}</span>
             </p>
 
-            {/** PERF: maybe there are more specific input types need to be set. */}
-            {/** But now I'll just keep the text input 'cause it's simple. */}
-            {/** And the correct way is to use a children property for the content.*/}
-            <input
-                type="text"
-                value={field}
-                onChange={(e) => form.set(props.name, e.target.value)}
-            />
+            {props.options ? (
+                <select value={field} onChange={(e) => form.set(props.name, e.target.value)}>
+                    {props.options.map((option) => (
+                        <option key={option} value={option}>
+                            {option}
+                        </option>
+                    ))}
+                </select>
+            ) : (
+                <input
+                    type={props.type ?? "text"}
+                    value={field}
+                    onChange={(e) => form.set(props.name, e.target.value)}
+                />
+            )}
         </label>
     );
 }

@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
 export function useOrganizationList() {
     // Pagination.
     const [page, setPage] = useState(0);
-    const [totalPages, setTotalPages] = useState(0);
+    const [totalPages, setTotalPages] = useState(1);
     const [totalRows, setTotalRows] = useState(0);
 
     // Organization list state and table status states.
@@ -23,7 +23,7 @@ export function useOrganizationList() {
                 `/api/organization/list?page=${page}&size=${PAGE_SIZE}`,
             );
 
-            setTotalPages(resp.total_pages);
+            setTotalPages(Math.max(1, resp.total_pages));
             setTotalRows(resp.total_rows);
             setOrganizations(resp.rows);
         } catch {

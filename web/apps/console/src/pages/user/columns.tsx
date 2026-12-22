@@ -2,16 +2,8 @@ import type { User } from "@web/service/models/user";
 import type { Columns } from "@/components/table/Table";
 
 import { getDateFromStr } from "@/utils/time";
-import { ClipboardPen, LogIn, Trash } from "lucide-react";
 
-import styles from "./index.module.css";
-
-type Events = {
-    onEdit: (id: string) => void;
-    onDelete: (id: string) => void;
-};
-
-export function getUserTableColumns(e: Events): Columns<User, "action"> {
+export function getUserTableColumns(): Columns<User> {
     return [
         {
             key: "id",
@@ -23,7 +15,7 @@ export function getUserTableColumns(e: Events): Columns<User, "action"> {
             key: "organization_id",
             width: 80,
             head: () => <span>Organization ID</span>,
-            body: (row) => <span>{row.organization_id.slice(0, 6)}</span>,
+            body: (row) => <span>{row.organization_id ? row.organization_id.slice(0, 6) : "--"}</span>,
         },
         {
             key: "email",
@@ -48,24 +40,6 @@ export function getUserTableColumns(e: Events): Columns<User, "action"> {
             width: 120,
             head: () => <span>Creation</span>,
             body: (row) => <span>{getDateFromStr(row.created_at, "yyyy-mm-dd")}</span>,
-        },
-        {
-            key: "action",
-            width: 100,
-            head: () => <span>Action</span>,
-            body: (row) => (
-                <>
-                    <span className={styles["action"]} onClick={() => e.onEdit(row.id)}>
-                        <ClipboardPen />
-                    </span>
-
-                    <span
-                        className={[styles["action"], styles["delete"]].join(" ")}
-                        onClick={() => e.onDelete(row.id)}>
-                        <Trash />
-                    </span>
-                </>
-            ),
         },
     ];
 }

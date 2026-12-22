@@ -11,7 +11,8 @@
 .item.error {
     color: var(--color-danger);
 }
-.item.error input {
+.item.error input,
+.item.error select {
     border-color: var(--color-danger);
 }
 

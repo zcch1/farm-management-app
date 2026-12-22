@@ -28,11 +28,8 @@ export default function OrganizationPage() {
         removeOrganization,
         replaceOrganization,
     } = useOrganizationList();
-    const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
-
     const onPageChange = (nextPage: number) => {
         setPage(nextPage);
-        setSelectedIds(new Set());
     };
 
     // Organization item operation event handlers.
@@ -98,10 +95,6 @@ export default function OrganizationPage() {
                     errorFallback={<div>Failed to Fecth Data</div>}
                     // ...
                     emptyFallback={<div>Nothing Found</div>}
-                    // ...
-                    selectable
-                    selectedIds={selectedIds}
-                    onSelectionChange={setSelectedIds}
                 />
             </main>
 
