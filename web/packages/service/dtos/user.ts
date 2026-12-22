@@ -1,23 +1,21 @@
 import type { User, UserRole } from "../models/user";
 
-export interface RequestCreateUser {
+export type RequestCreateUser = {
     organization_id: string;
     email: string;
     password: string;
     name: string;
     role: UserRole;
-}
+};
 
-export interface RequestPatchPassword {
+export type RequestUpdatePassword = {
     current_password: string;
     new_password: string;
-}
+};
 
-export interface RquestUpdateUser {
+export type RquestUpdateUser = {
     organization_id: string;
     email: string;
     name: string;
     role: UserRole;
-}
-
-export type ResponseUser = User;
+};
