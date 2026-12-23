@@ -2,9 +2,17 @@ import type { User } from "@web/service/models/user";
 import type { Columns } from "@/components/table/Table";
 
 import { getDateFromStr } from "@/utils/time";
-import { ClipboardPen } from "lucide-react";
+import { ClipboardPen, Trash, UserRoundShield } from "lucide-react";
 
-export function getUserTableColumns(): Columns<User, "actions"> {
+import styles from "./index.module.css";
+
+type Events = {
+    onUpdate: (id: string) => void;
+    onSetAdmin: (id: string) => void;
+    onDelete: (id: string) => void;
+};
+
+export function getUserTableColumns(e: Events): Columns<User, "actions"> {
     return [
         {
             key: "id",
@@ -38,12 +46,23 @@ export function getUserTableColumns(): Columns<User, "actions"> {
         },
         {
             key: "actions",
-            width: 80,
+            width: 100,
             head: () => <span>Actions</span>,
             body: (row) => (
                 <>
-                    <span>
+                    <span className={styles["action"]} onClick={() => e.onSetAdmin(row.id)}>
+                        <UserRoundShield />
+                    </span>
+
+                    <span className={styles["action"]} onClick={() => e.onUpdate(row.id)}>
                         <ClipboardPen />
+                    </span>
+
+                    <span
+                        className={[styles["action"], styles["delete"]].join(" ")}
+                        onClick={() => e.onDelete(row.id)}
+                    >
+                        <Trash />
                     </span>
                 </>
             ),

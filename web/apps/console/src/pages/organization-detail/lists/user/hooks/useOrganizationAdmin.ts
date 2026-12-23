@@ -24,5 +24,16 @@ export function useOrganizationAdmin(oid?: string) {
         fetchAdmin();
     }, [oid]);
 
-    return { admin, loading };
+    const changeAdmin = async (uid: string) => {
+        setLoading(true);
+
+        try {
+            if (!oid) throw new Error();
+            // TODO: change admin
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    return { admin, loading, changeAdmin };
 }

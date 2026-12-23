@@ -12,3 +12,10 @@
     align-items: center;
     gap: var(--gap);
 }
+
+.container .action {
+    cursor: pointer;
+}
+.container .action.delete {
+    color: var(--color-danger);
+}

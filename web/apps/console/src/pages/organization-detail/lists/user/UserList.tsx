@@ -11,7 +11,7 @@ import { useOrganizationAdmin } from "./hooks/useOrganizationAdmin";
 export default function UserList() {
     const { oid } = useParams();
 
-    const { admin, loading: loadingAdmin } = useOrganizationAdmin(oid);
+    const { admin, loading: loadingAdmin, changeAdmin } = useOrganizationAdmin(oid);
     const {
         page,
         totalPages,
@@ -30,7 +30,11 @@ export default function UserList() {
         await addUser();
     };
 
-    const userTableColumns = getUserTableColumns();
+    const userTableColumns = getUserTableColumns({
+        onUpdate: (id) => {},
+        onSetAdmin: (id) => {},
+        onDelete: (id) => {},
+    });
 
     return (
         <main className={styles["container"]}>
@@ -43,9 +47,11 @@ export default function UserList() {
                 {loadingAdmin ? (
                     <span>Loading...</span>
                 ) : admin ? (
-                    <span>
-                        {admin.name} | {admin.email}
-                    </span>
+                    <div>
+                        <span>
+                            Admin: {admin.name} | {admin.email}
+                        </span>
+                    </div>
                 ) : (
                     <span>Admin Not Set</span>
                 )}
