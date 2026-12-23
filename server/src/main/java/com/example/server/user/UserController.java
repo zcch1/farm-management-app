@@ -71,6 +71,7 @@ public class UserController {
     }
 
     // Change password when the user is logged in.
+    // PERF: not used yet.
     @PatchMapping("/{id}/password")
     public ResponseEntity<Void> patchPassword(
         @PathVariable String id,
