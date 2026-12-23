@@ -33,9 +33,9 @@ public class UserController {
 
     @PostMapping
     public ResponseEntity<ResponseUser> postUser(@Valid @RequestBody RequestCreateUser body) {
-        var resp = serv.create(body);
-        if (resp == null) return ResponseEntity.status(409).build();
-        return ResponseEntity.created(null).body(resp);
+        var rows = serv.create(body);
+        if (rows == 0) return ResponseEntity.status(409).build();
+        return ResponseEntity.created(null).build();
     }
 
     @GetMapping("/me")
@@ -52,7 +52,6 @@ public class UserController {
         return ResponseEntity.ok(me);
     }
 
-    // TODO: by role?
     @GetMapping("/list")
     public ResponseEntity<ResponsePage<ResponseUser>> getList(
         @RequestParam(required = true) String oid,

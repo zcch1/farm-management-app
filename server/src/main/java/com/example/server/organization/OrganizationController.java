@@ -15,6 +15,8 @@ import com.example.server.common.model.dto.ResponsePage;
 import com.example.server.organization.model.dto.RequestCreateOrganization;
 import com.example.server.organization.model.dto.RequestUpdateOrganization;
 import com.example.server.organization.model.dto.ResponseOrganization;
+import com.example.server.user.UserService;
+import com.example.server.user.model.dto.ResponseUser;
 
 import jakarta.validation.Valid;
 
@@ -24,9 +26,14 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/organization")
 public class OrganizationController {
     public final OrganizationService serv;
+    public final UserService userServ;
 
-    public OrganizationController(OrganizationService serv) {
+    public OrganizationController(
+        OrganizationService serv,
+        UserService userServ
+    ) {
         this.serv = serv;
+        this.userServ = userServ;
     }
 
     @GetMapping("/list")
@@ -36,6 +43,13 @@ public class OrganizationController {
     ) {
         // TODO: including the number of farms, farmers.
         return ResponseEntity.ok(serv.readList(size, page));
+    }
+
+    @GetMapping("/{oid}/admin")
+    public ResponseEntity<ResponseUser> getAdmin(
+        @PathVariable String oid
+    ) {
+        return ResponseEntity.ok(userServ.readOrganizationAdmin(oid));
     }
 
     @PostMapping
