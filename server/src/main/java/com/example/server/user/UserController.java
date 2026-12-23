@@ -66,9 +66,8 @@ public class UserController {
         @PathVariable String uid,
         @Valid @RequestBody RequestUpdateUser body
     ) {
-        var resp = serv.update(uid, body);
-        if (resp == null) return ResponseEntity.notFound().build();
-        return ResponseEntity.ok(resp);
+        serv.update(uid, body);
+        return ResponseEntity.ok().build();
     }
 
     // Change password when the user is logged in.
@@ -84,17 +83,18 @@ public class UserController {
         return ResponseEntity.ok(null);
     }
 
-    @PatchMapping("/{uid}/organization/{oid}")
-    public ResponseEntity<ResponseUser> updateOrganization(
-        @PathVariable String uid,
-        @PathVariable String oid
-    ) {
-        var user = serv.updateOrganization(uid, oid);
-        if (user == null) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
-        }
-        return ResponseEntity.ok(user);
-    }
+    // TODO: allowing this update.
+    // @PatchMapping("/{uid}/organization/{oid}")
+    // public ResponseEntity<ResponseUser> updateOrganization(
+    //     @PathVariable String uid,
+    //     @PathVariable String oid
+    // ) {
+    //     var user = serv.updateOrganization(uid, oid);
+    //     if (user == null) {
+    //         throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+    //     }
+    //     return ResponseEntity.ok(user);
+    // }
 
     @DeleteMapping("/{uid}")
     public ResponseEntity<Void> delete(@PathVariable String uid) {

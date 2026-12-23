@@ -6,11 +6,13 @@ import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.example.server.common.model.dto.ResponsePage;
 import com.example.server.organization.OrganizationRepository;
 import com.example.server.user.model.User;
+import com.example.server.user.model.UserRole;
 import com.example.server.user.model.dto.RequestCreateUser;
 import com.example.server.user.model.dto.RequestPatchPassword;
 import com.example.server.user.model.dto.RequestUpdateUser;
@@ -93,21 +95,24 @@ public class UserService {
         return repo.selectAdminByOrganizationId(oid);
     }
 
-    public ResponseUser update(String uid, RequestUpdateUser body) {
-        boolean hasVal = Arrays.stream(body.getClass().getRecordComponents()).anyMatch(component -> {
-            try {
-                return component.getAccessor().invoke(body) != null;
-            } catch(Exception e) {
-                throw new RuntimeException(e);
-            }
-        });
-        if (hasVal) {
-            var user = new User(uid, body.organizationId(), body.email(), null, body.name(), body.role(), null, null);
-            int res = repo.updateById(user);
-            if (res == 0) return null;
+    @Transactional
+    public void update(String uid, RequestUpdateUser body) {
+        // Need to distinguish the role update and the profile update.
+        
+        // PERF: not found.
+        if (body.role() != null) {
+            repo.updateRoleById(uid, UserRole.ADMIN);
+            repo.updateRoleToUserByNewAdminId(uid);
+            return;
         }
 
-        return repo.selectById(uid);
+        if (body.email() != null || body.name() != null) {
+            var newUser = new User(uid, body.organizationId(), body.email(), null, body.name(), null, null, null);
+
+            int row = repo.updateById(newUser);
+            if (row == 0) throw new ResponseStatusException(HttpStatus.CONFLICT);
+            return;
+        }
     }
 
     public int updatePassword(String uid, RequestPatchPassword body) {
@@ -121,9 +126,9 @@ public class UserService {
         return repo.updatePasswordById(uid, newPasswordHash);
     }
 
-    public ResponseUser updateOrganization(String uid, String oid) {
-        return repo.updateOrganizationById(uid, oid);
-    }
+    // public ResponseUser updateOrganization(String uid, String oid) {
+    //     return repo.updateOrganizationById(uid, oid);
+    // }
 
     public void delete(String id) {
         repo.deleteById(id);

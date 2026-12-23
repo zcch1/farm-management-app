@@ -7,6 +7,7 @@ import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
 
 import com.example.server.user.model.User;
+import com.example.server.user.model.UserRole;
 import com.example.server.user.model.dto.ResponseUser;
 
 @Mapper
@@ -59,23 +60,47 @@ public interface UserRepository {
         <set>
             <if test="email != null">email = #{email},</if>
             <if test="name != null">name = #{name},</if>
-            <if test="role != null">role = #{role}::user_role</if>
         </set>
         WHERE id = #{id} AND deleted_at IS NULL
+        AND (
+            #{email} IS NULL
+            OR NOT EXISTS (
+                SELECT 1 FROM users
+                WHERE email = #{email}
+                AND deleted_at IS NULL
+                AND id != #{id}
+            )
+        )
         </script>
     """)
     int updateById(User user);
 
-    @Select("""
-        UPDATE users SET organization_id = #{oid}
-        WHERE id = #{uid}
-            AND deleted_at IS NULL
-            AND EXISTS (
-                SELECT 1 FROM organizations WHERE id = #{oid} AND deleted_at IS NULL
-            )
-        RETURNING id, organization_id, email, name, role, created_at
+    // Use these 2 sqls in trasaction when setting up the ADMIN role,
+    // there is only one ADMIN allowed in a single organization.
+    @Update("""
+        UPDATE users SET role = #{role}::user_role WHERE id = #{uid};
     """)
-    ResponseUser updateOrganizationById(String uid, String oid);
+    int updateRoleById(String uid, UserRole role);
+    @Update("""
+        UPDATE users SET role = 'USER'
+        WHERE organization_id = (
+            SELECT organization_id
+            FROM users
+            WHERE id = #{uid}
+        ) AND role = 'ADMIN' AND id != #{uid}
+    """)
+    int updateRoleToUserByNewAdminId(String uid);
+
+    // @Select("""
+    //     UPDATE users SET organization_id = #{oid}
+    //     WHERE id = #{uid}
+    //         AND deleted_at IS NULL
+    //         AND EXISTS (
+    //             SELECT 1 FROM organizations WHERE id = #{oid} AND deleted_at IS NULL
+    //         )
+    //     RETURNING id, organization_id, email, name, role, created_at
+    // """)
+    // ResponseUser updateOrganizationById(String uid, String oid);
 
     @Update("UPDATE users SET password = #{password} WHERE id = #{id} AND deleted_at IS NULL")
     int updatePasswordById(String id, String password);
