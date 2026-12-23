@@ -8,6 +8,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.example.server.common.model.dto.ResponsePage;
 import com.example.server.organization.OrganizationRepository;
 import com.example.server.user.model.User;
 import com.example.server.user.model.dto.RequestCreateUser;
@@ -58,8 +59,26 @@ public class UserService {
         return repo.insert(newUser);
     }
 
-    public List<ResponseUser> readListByOrganizationId(String oid) {
-        return repo.selectAllByOrganizationId(oid);
+    public ResponsePage<ResponseUser> readListByOrganizationId(
+        String oid,
+        int size,
+        int page
+    ) {
+        int totalRows = repo.selectCountByOrganizationId(oid);
+
+        int mod = totalRows % size;
+        int div = totalRows / size;
+        int totalPages = mod == 0 ? div : (div + 1);
+
+        List<ResponseUser> responseRows = repo.selectLimitedByOrganizationId(oid, size, size * page);
+
+        return new ResponsePage<ResponseUser>(
+            page,
+            size,
+            totalPages,
+            totalRows,
+            responseRows
+        );
     }
 
     public ResponseUser readUser(String uid) {

@@ -11,6 +11,9 @@ import com.example.server.user.model.dto.ResponseUser;
 
 @Mapper
 public interface UserRepository {
+    @Select("SELECT count(*) FROM users WHERE organization_id = #{oid} AND deleted_at IS NULL")
+    int selectCountByOrganizationId(String oid);
+
     @Select("""
         <script>
         INSERT INTO users (
@@ -27,8 +30,18 @@ public interface UserRepository {
     @Select("SELECT id, organization_id, email, password, name, role, created_at, deleted_at FROM users WHERE id = #{id} AND deleted_at IS NULL")
     ResponseUser selectById(String id);
 
-    @Select("SELECT id, organization_id, email, name, role, created_at FROM users WHERE organization_id = #{organization_id} AND deleted_at IS NULL")
-    List<ResponseUser> selectAllByOrganizationId(String organizationId);
+    @Select("""
+        SELECT id, organization_id, email, name, role, created_at
+        FROM users
+        WHERE organization_id = #{oid} AND deleted_at IS NULL
+        ORDER BY created_at DESC
+        LIMIT #{limit} OFFSET #{offset}
+    """)
+    List<ResponseUser> selectLimitedByOrganizationId(
+        String oid,
+        int offset,
+        int limit
+    );
 
     @Select("SELECT id, organization_id, email, password, name, role, created_at, deleted_at FROM users WHERE email = #{email} AND deleted_at IS NULL")
     User selectByEmail(String email);

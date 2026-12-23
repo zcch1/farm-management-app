@@ -19,14 +19,14 @@ public class OrganizationService {
         this.repo = repo;
     }
 
-    public ResponsePage<ResponseOrganization> readList(int page, int size) {
+    public ResponsePage<ResponseOrganization> readList(int size, int page) {
         int totalRows = repo.selectCount();
 
         int mod = totalRows % size;
         int div = totalRows / size;
         int totalPages = mod == 0 ? div : (div + 1);
 
-        List<Organization> rows = repo.selectByPageAndSize(page * size, size);
+        List<Organization> rows = repo.selectLimited(size, size * page);
         List<ResponseOrganization> responseRows = rows.stream()
             .map(r -> new ResponseOrganization(
                 r.getId(),

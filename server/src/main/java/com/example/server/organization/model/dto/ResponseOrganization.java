@@ -6,5 +6,5 @@ public record ResponseOrganization(
     String id,
     String name,
     String location,
-    Instant createdAt) {
-}
+    Instant createdAt
+) {}

@@ -31,11 +31,11 @@ public class OrganizationController {
 
     @GetMapping("/list")
     public ResponseEntity<ResponsePage<ResponseOrganization>> getList(
-        @RequestParam (required = true) int page,
-        @RequestParam (required = true) int size
+        @RequestParam (required = true) int size,
+        @RequestParam (required = true) int page
     ) {
         // TODO: including the number of farms, farmers.
-        return ResponseEntity.ok(serv.readList(page, size));
+        return ResponseEntity.ok(serv.readList(size, page));
     }
 
     @PostMapping

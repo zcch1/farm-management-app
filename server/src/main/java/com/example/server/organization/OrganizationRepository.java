@@ -26,7 +26,7 @@ public interface OrganizationRepository {
         ORDER BY created_at DESC
         LIMIT #{limit} OFFSET #{offset}
     """)
-    List<Organization> selectByPageAndSize(int offset, int limit);
+    List<Organization> selectLimited(int limit, int offset);
 
     // And this is for the count of the total rows.
     // Calculate the pages in service layer.

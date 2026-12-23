@@ -1,7 +1,5 @@
 package com.example.server.user;
 
-import java.util.List;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -16,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.example.server.common.model.dto.ResponsePage;
 import com.example.server.user.model.dto.RequestCreateUser;
 import com.example.server.user.model.dto.RequestPatchPassword;
 import com.example.server.user.model.dto.RequestUpdateUser;
@@ -55,9 +54,13 @@ public class UserController {
 
     // TODO: by role?
     @GetMapping("/list")
-    public ResponseEntity<List<ResponseUser>> getList(@RequestParam(required = true, name = "oid") String oid) {
+    public ResponseEntity<ResponsePage<ResponseUser>> getList(
+        @RequestParam(required = true) String oid,
+        @RequestParam(required = true) int size,
+        @RequestParam(required = true) int page
+    ) {
         if (oid.length() != 16) return ResponseEntity.badRequest().build();
-        return ResponseEntity.ok(serv.readListByOrganizationId(oid));
+        return ResponseEntity.ok(serv.readListByOrganizationId(oid, size, page));
     }
 
     @PatchMapping("/{uid}")
