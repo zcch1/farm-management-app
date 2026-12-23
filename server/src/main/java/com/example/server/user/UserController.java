@@ -33,8 +33,7 @@ public class UserController {
 
     @PostMapping
     public ResponseEntity<ResponseUser> postUser(@Valid @RequestBody RequestCreateUser body) {
-        var rows = serv.create(body);
-        if (rows == 0) return ResponseEntity.status(409).build();
+        serv.create(body);
         return ResponseEntity.created(null).build();
     }
 

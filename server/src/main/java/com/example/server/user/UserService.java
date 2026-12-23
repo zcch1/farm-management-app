@@ -40,7 +40,7 @@ public class UserService {
     // the existance of the organization.
     // NOTE: it's unnecessary to optmize the single one more
     // query, because pg CTE introduces too much complexity.
-    public int create(RequestCreateUser body)  {
+    public void create(RequestCreateUser body)  {
         var org = orgRepo.selectById(body.organizationId());
         if (org == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
@@ -57,7 +57,10 @@ public class UserService {
             null,
             null
         );
-        return repo.insert(newUser);
+        String returnedUid = repo.insert(newUser);
+        if (returnedUid == null) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT);
+        }
     }
 
     public ResponsePage<ResponseUser> readListByOrganizationId(

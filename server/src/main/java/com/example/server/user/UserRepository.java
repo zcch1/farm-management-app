@@ -21,9 +21,9 @@ public interface UserRepository {
         SELECT
             #{id}, #{organizationId}, #{email}, #{password}, #{name}
         ON CONFLICT (email) WHERE deleted_at IS NULL DO NOTHING
-        RETURNING 0
+        RETURNING id
     """)
-    int insert(User u);
+    String insert(User u);
 
     @Select("SELECT id, organization_id, email, password, name, role, created_at FROM users WHERE id = #{id} AND deleted_at IS NULL")
     ResponseUser selectById(String id);
