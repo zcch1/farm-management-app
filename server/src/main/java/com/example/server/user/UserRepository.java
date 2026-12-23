@@ -11,7 +11,7 @@ import com.example.server.user.model.dto.ResponseUser;
 
 @Mapper
 public interface UserRepository {
-    @Select("SELECT count(*) FROM users WHERE organization_id = #{oid} AND deleted_at IS NULL")
+    @Select("SELECT count(*) FROM users WHERE organization_id = #{oid} AND deleted_at IS NULL AND role != 'ADMIN'")
     int selectCountByOrganizationId(String oid);
 
     @Select("""
@@ -31,7 +31,7 @@ public interface UserRepository {
     @Select("""
         SELECT id, organization_id, email, name, role, created_at
         FROM users
-        WHERE organization_id = #{oid} AND deleted_at IS NULL
+        WHERE organization_id = #{oid} AND deleted_at IS NULL AND role != 'ADMIN'
         ORDER BY created_at DESC
         LIMIT #{limit} OFFSET #{offset}
     """)
