@@ -40,8 +40,9 @@ export default function UserList() {
 
     const [setAdminTargetId, setSetAdminTargetId] = useState<string>("");
     const setAdminTarget = users.find((user) => user.id === setAdminTargetId);
-    const onSetAdmin = () => {
-        replaceUser();
+    const onSetAdmin = async () => {
+        // Update the user list then update the admin profile together.
+        await Promise.all([replaceUser(), fetchAdmin()]);
         setSetAdminTargetId("");
     };
     const onCloseSetAdmin = () => setSetAdminTargetId("");
@@ -72,10 +73,7 @@ export default function UserList() {
             <main className={styles["container"]}>
                 <section className={styles["batch_actions"]}>
                     <h4>- Actions</h4>
-                    <Create
-                        oid={oid}
-                        onCreate={onCreate}
-                    />
+                    <Create oid={oid} onCreate={onCreate} />
                 </section>
 
                 <section>
@@ -112,21 +110,9 @@ export default function UserList() {
                 />
             </main>
 
-            <SetAdmin
-                user={setAdminTarget}
-                onSetAdmin={onSetAdmin}
-                onClose={onCloseSetAdmin}
-            />
-            <Update
-                user={updateTarget}
-                onUpdate={onUpdate}
-                onClose={onCloseUpdate}
-            />
-            <Delete
-                uid={deleteTargetId}
-                onDelete={onDelete}
-                onClose={onCloseDelete}
-            />
+            <SetAdmin user={setAdminTarget} onSetAdmin={onSetAdmin} onClose={onCloseSetAdmin} />
+            <Update user={updateTarget} onUpdate={onUpdate} onClose={onCloseUpdate} />
+            <Delete uid={deleteTargetId} onDelete={onDelete} onClose={onCloseDelete} />
         </>
     );
 }
