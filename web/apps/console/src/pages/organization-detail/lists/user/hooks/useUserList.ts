@@ -36,8 +36,9 @@ export function useUserList(oid?: string) {
         }
     };
     useEffect(() => {
-        fetchList(page);
-    }, [page]);
+        const load = async () => await fetchList(0);
+        load();
+    }, []);
 
     // Expose some helpers to update the users
     // instead of calling `setState` directly.
@@ -50,23 +51,14 @@ export function useUserList(oid?: string) {
         // Minus the page when the current page is the last page,
         // and the last page has only one row of data.
         const shouldChangePage = page === totalPages - 1 && totalRows % PAGE_SIZE === 1;
-        const nextPage = shouldChangePage ? page - 1 : page;
+        const nextPage = Math.max(1, shouldChangePage ? page - 1 : page);
 
         setPage(nextPage);
         await fetchList(nextPage);
     };
 
-    const replaceUser = (user: User) => {
-        // Do the things after update server responds successfully.
-        setUsers((prev) => {
-            const next = [...prev];
-            for (let i = 0; i < next.length; i++) {
-                if (next[i].id === user.id) {
-                    next[i] = user;
-                }
-            }
-            return next;
-        });
+    const replaceUser = async () => {
+        await fetchList(page);
     };
 
     return {

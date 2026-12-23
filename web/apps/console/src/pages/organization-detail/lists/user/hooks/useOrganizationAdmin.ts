@@ -8,32 +8,25 @@ export function useOrganizationAdmin(oid?: string) {
     const [admin, setAdmin] = useState<User | null>();
     const [loading, setLoading] = useState(false);
 
-    useEffect(() => {
-        const fetchAdmin = async () => {
-            setLoading(true);
-
-            try {
-                if (!oid) throw new Error(UNDEFINED_OID);
-
-                const resp = await service.get<User>(`/api/organization/${oid}/admin`);
-                setAdmin(resp);
-            } finally {
-                setLoading(false);
-            }
-        };
-        fetchAdmin();
-    }, [oid]);
-
-    const changeAdmin = async (uid: string) => {
+    const fetchAdmin = async () => {
         setLoading(true);
 
         try {
-            if (!oid) throw new Error();
-            // TODO: change admin
+            if (!oid) throw new Error(UNDEFINED_OID);
+
+            const resp = await service.get<User>(`/api/organization/${oid}/admin`);
+            setAdmin(resp);
         } finally {
             setLoading(false);
         }
     };
 
-    return { admin, loading, changeAdmin };
+    useEffect(() => {
+        const load = async () => {
+            await fetchAdmin();
+        };
+        load();
+    }, []);
+
+    return { admin, loading, fetchAdmin };
 }

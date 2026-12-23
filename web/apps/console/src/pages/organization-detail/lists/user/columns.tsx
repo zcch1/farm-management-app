@@ -22,19 +22,19 @@ export function getUserTableColumns(e: Events): Columns<User, "actions"> {
         },
         {
             key: "email",
-            width: 80,
+            width: 120,
             head: () => <span>Email</span>,
             body: (row) => <span>{row.email}</span>,
         },
         {
             key: "name",
-            width: 100,
+            width: 80,
             head: () => <span>Name</span>,
             body: (row) => <span>{row.name}</span>,
         },
         {
             key: "role",
-            width: 50,
+            width: 60,
             head: () => <span>Role</span>,
             body: (row) => <span>{row.role}</span>,
         },
@@ -60,8 +60,7 @@ export function getUserTableColumns(e: Events): Columns<User, "actions"> {
 
                     <span
                         className={[styles["action"], styles["delete"]].join(" ")}
-                        onClick={() => e.onDelete(row.id)}
-                    >
+                        onClick={() => e.onDelete(row.id)}>
                         <Trash />
                     </span>
                 </>

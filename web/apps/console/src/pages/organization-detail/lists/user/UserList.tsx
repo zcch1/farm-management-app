@@ -1,17 +1,23 @@
+import type { User } from "@web/service/models/user";
+
 import Table from "@/components/table/Table";
 import { PAGE_SIZE } from "@/constants";
 import { getUserTableColumns } from "./columns";
 import { useUserList } from "./hooks/useUserList";
-import Create from "./Create";
+import Create from "./actions/Create";
+import SetAdmin from "./actions/SetAdmin";
+import Update from "./actions/Update";
+import Delete from "./actions/Delete";
+import { useOrganizationAdmin } from "./hooks/useOrganizationAdmin";
+import { useState } from "react";
+import { useParams } from "react-router";
 
 import styles from "./index.module.css";
-import { useParams } from "react-router";
-import { useOrganizationAdmin } from "./hooks/useOrganizationAdmin";
 
 export default function UserList() {
     const { oid } = useParams();
 
-    const { admin, loading: loadingAdmin, changeAdmin } = useOrganizationAdmin(oid);
+    const { admin, loading: loadingAdmin, fetchAdmin } = useOrganizationAdmin(oid);
     const {
         page,
         totalPages,
@@ -23,6 +29,8 @@ export default function UserList() {
 
         setPage,
         addUser,
+        removeUser,
+        replaceUser,
     } = useUserList(oid);
 
     // User item operation event handlers.
@@ -30,51 +38,95 @@ export default function UserList() {
         await addUser();
     };
 
+    const [setAdminTargetId, setSetAdminTargetId] = useState<string>("");
+    const setAdminTarget = users.find((user) => user.id === setAdminTargetId);
+    const onSetAdmin = () => {
+        replaceUser();
+        setSetAdminTargetId("");
+    };
+    const onCloseSetAdmin = () => setSetAdminTargetId("");
+
+    const [updateTargetId, setUpdateTargetId] = useState<string>("");
+    const updateTarget = users.find((user) => user.id === updateTargetId);
+    const onUpdate = () => {
+        replaceUser();
+        setUpdateTargetId("");
+    };
+    const onCloseUpdate = () => setUpdateTargetId("");
+
+    const [deleteTargetId, setDeleteTargetId] = useState<string>("");
+    const onDelete = async () => {
+        await removeUser();
+        setDeleteTargetId("");
+    };
+    const onCloseDelete = () => setDeleteTargetId("");
+
     const userTableColumns = getUserTableColumns({
-        onUpdate: (id) => {},
-        onSetAdmin: (id) => {},
-        onDelete: (id) => {},
+        onUpdate: (id) => setUpdateTargetId(id),
+        onSetAdmin: (id) => setSetAdminTargetId(id),
+        onDelete: (id) => setDeleteTargetId(id),
     });
 
     return (
-        <main className={styles["container"]}>
-            <section className={styles["batch_actions"]}>
-                <h4>- Actions</h4>
-                <Create oid={oid} onCreate={onCreate} />
-            </section>
+        <>
+            <main className={styles["container"]}>
+                <section className={styles["batch_actions"]}>
+                    <h4>- Actions</h4>
+                    <Create
+                        oid={oid}
+                        onCreate={onCreate}
+                    />
+                </section>
 
-            <section>
-                {loadingAdmin ? (
-                    <span>Loading...</span>
-                ) : admin ? (
-                    <div>
-                        <span>
-                            Admin: {admin.name} | {admin.email}
-                        </span>
-                    </div>
-                ) : (
-                    <span>Admin Not Set</span>
-                )}
-            </section>
+                <section>
+                    {loadingAdmin ? (
+                        <span>Loading...</span>
+                    ) : admin ? (
+                        <div>
+                            <span>
+                                Admin: {admin.name} | {admin.email}
+                            </span>
+                        </div>
+                    ) : (
+                        <span>Admin Not Set</span>
+                    )}
+                </section>
 
-            <Table
-                cols={userTableColumns}
-                rows={users}
-                // ...
-                page={page}
-                pageSize={PAGE_SIZE}
-                totalPages={totalPages}
-                totalRows={totalRows}
-                onPageChange={setPage}
-                // ...
-                loading={loading}
-                loadingFallback={<div>Loading...</div>}
-                // ...
-                error={error}
-                errorFallback={<div>Failed to Fecth Data</div>}
-                // ...
-                emptyFallback={<div>Nothing Found</div>}
+                <Table
+                    cols={userTableColumns}
+                    rows={users}
+                    // ...
+                    page={page}
+                    pageSize={PAGE_SIZE}
+                    totalPages={totalPages}
+                    totalRows={totalRows}
+                    onPageChange={setPage}
+                    // ...
+                    loading={loading}
+                    loadingFallback={<div>Loading...</div>}
+                    // ...
+                    error={error}
+                    errorFallback={<div>Failed to Fecth Data</div>}
+                    // ...
+                    emptyFallback={<div>Nothing Found</div>}
+                />
+            </main>
+
+            <SetAdmin
+                user={setAdminTarget}
+                onSetAdmin={onSetAdmin}
+                onClose={onCloseSetAdmin}
             />
-        </main>
+            <Update
+                user={updateTarget}
+                onUpdate={onUpdate}
+                onClose={onCloseUpdate}
+            />
+            <Delete
+                uid={deleteTargetId}
+                onDelete={onDelete}
+                onClose={onCloseDelete}
+            />
+        </>
     );
 }
