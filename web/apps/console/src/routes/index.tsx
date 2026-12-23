@@ -1,8 +1,8 @@
 import type { RouteObject } from "react-router";
 
-import DashboardPage from "@/pages/dashboard/DashboardPage";
 import OrganizationPage from "@/pages/organization/OrganizationPage";
-import UserPage from "@/pages/user/UserPage";
+// import DashboardPage from "@/pages/dashboard/DashboardPage";
+// import UserPage from "@/pages/user/UserPage";
 
 import { createBrowserRouter, Outlet } from "react-router";
 import Layout from "@/layout/Layout";
@@ -10,7 +10,10 @@ import LoginPage from "@/pages/auth/LoginPage";
 import NotFoundPage from "@/pages/not-found/NotFoundPage";
 import { checkAuth, checkGuest } from "./loaders";
 
-import { LayoutDashboard, UserGroup, UserPen } from "lucide-react";
+import {
+    // LayoutDashboard, UserPen,
+    UserGroup,
+} from "lucide-react";
 
 type AppHandle = {
     nav: string;
@@ -22,31 +25,31 @@ type AppRouteObject = RouteObject & {
 };
 
 export const appRoutes: AppRouteObject[] = [
+    // {
+    //     index: true,
+    //     Component: DashboardPage,
+    //     handle: {
+    //         nav: "/",
+    //         label: "Dashboard",
+    //         icon: <LayoutDashboard />,
+    //     },
+    // },
+    // {
+    //     path: "organization",
+    //     Component: OrganizationPage,
+    //     handle: {
+    //         nav: "/organization",
+    //         label: "Organization",
+    //         icon: <UserGroup />,
+    //     },
+    // },
     {
         index: true,
-        Component: DashboardPage,
-        handle: {
-            nav: "/",
-            label: "Dashboard",
-            icon: <LayoutDashboard />,
-        },
-    },
-    {
-        path: "organization",
         Component: OrganizationPage,
         handle: {
-            nav: "/organization",
-            label: "Organization",
+            nav: "/",
+            label: "Home",
             icon: <UserGroup />,
-        },
-    },
-    {
-        path: "user",
-        Component: UserPage,
-        handle: {
-            nav: "/user",
-            label: "User",
-            icon: <UserPen />,
         },
     },
 ];

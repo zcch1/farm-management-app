@@ -1,6 +1,9 @@
 .layout_main {
     display: flex;
-    flex-direction: row;
+    /* Sidebar. */
+    /* flex-direction: row; */
+    /* Titlebar. */
+    flex-direction: column;
     gap: 10px;
     padding: var(--gap);
     height: calc(100% - 2 * var(--gap));
@@ -11,7 +14,66 @@
     }
 }
 
-.sidebar {
+.titlebar {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gap);
+
+    padding: var(--gap);
+    border-radius: var(--round-lg);
+
+    background-color: var(--color-widget-bg);
+
+    > img {
+        height: 30px;
+        /* object-fit: cover; */
+    }
+
+    .profile {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: var(--gap);
+    }
+
+    .profile > img {
+        height: 40px;
+        height: 40px;
+        border-radius: var(--round-sm);
+    }
+    .profile > .info {
+        display: flex;
+        flex-direction: column;
+        align-items: end;
+    }
+    .profile > .info > span {
+        max-width: 150px;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    .profile button {
+        display: grid;
+        place-items: center;
+
+        border: none;
+        padding: 0;
+
+        background-color: unset;
+        cursor: pointer;
+    }
+}
+
+.app {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+/* .sidebar {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -113,12 +175,6 @@
     }
 }
 
-.app {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-}
-
 @media screen and (max-width: 800px) {
     .sidebar .navlink > span,
     .sidebar footer .info,
@@ -165,4 +221,4 @@
     .sidebar:hover footer .profile {
         padding: 0 var(--gap);
     }
-}
+} */
