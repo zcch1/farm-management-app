@@ -5,6 +5,7 @@ import Modal from "@/components/modal";
 import Form from "@/components/form";
 import service from "@web/service";
 import { FORM_TEXT_RULE } from "@/constants";
+import { UNDEFINED_OID } from "@/constants/errors";
 import { useState } from "react";
 import { ListPlus } from "lucide-react";
 
@@ -24,7 +25,7 @@ export default function Create(props: Props) {
             setLoadingCreate(true);
             // PERF: catch the request errors.
             try {
-                if (!props.oid) throw new Error("oid is undefined");
+                if (!props.oid) throw new Error(UNDEFINED_OID);
 
                 await service.post<RequestCreateUser>("/api/user", {
                     body: {

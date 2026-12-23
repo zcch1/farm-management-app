@@ -1,15 +1,17 @@
 import Table from "@/components/table/Table";
 import { PAGE_SIZE } from "@/constants";
 import { getUserTableColumns } from "./columns";
-import { useUserList } from "./useUserList";
+import { useUserList } from "./hooks/useUserList";
 import Create from "./Create";
 
 import styles from "./index.module.css";
 import { useParams } from "react-router";
+import { useOrganizationAdmin } from "./hooks/useOrganizationAdmin";
 
 export default function UserList() {
     const { oid } = useParams();
 
+    const { admin, loading: loadingAdmin } = useOrganizationAdmin(oid);
     const {
         page,
         totalPages,
@@ -35,6 +37,18 @@ export default function UserList() {
             <section className={styles["batch_actions"]}>
                 <h4>- Actions</h4>
                 <Create oid={oid} onCreate={onCreate} />
+            </section>
+
+            <section>
+                {loadingAdmin ? (
+                    <span>Loading...</span>
+                ) : admin ? (
+                    <span>
+                        {admin.name} | {admin.email}
+                    </span>
+                ) : (
+                    <span>Admin Not Set</span>
+                )}
             </section>
 
             <Table

@@ -13,14 +13,6 @@ export function getUserTableColumns(): Columns<User, "actions"> {
             body: (row) => <span>{row.id.slice(0, 6)}</span>,
         },
         {
-            key: "organization_id",
-            width: 80,
-            head: () => <span>Organization ID</span>,
-            body: (row) => (
-                <span>{row.organization_id ? row.organization_id.slice(0, 6) : "--"}</span>
-            ),
-        },
-        {
             key: "email",
             width: 80,
             head: () => <span>Email</span>,

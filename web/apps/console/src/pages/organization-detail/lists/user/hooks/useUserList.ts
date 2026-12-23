@@ -3,6 +3,7 @@ import type { User } from "@web/service/models/user";
 
 import service from "@web/service";
 import { PAGE_SIZE } from "@/constants";
+import { UNDEFINED_OID } from "@/constants/errors";
 import { useEffect, useState } from "react";
 
 export function useUserList(oid?: string) {
@@ -19,7 +20,7 @@ export function useUserList(oid?: string) {
     const fetchList = async (page: number) => {
         setLoading(true);
         try {
-            if (!oid) throw new Error("oid is undefined");
+            if (!oid) throw new Error(UNDEFINED_OID);
 
             const resp = await service.get<ResponsePage<User>>(
                 `/api/user/list?oid=${oid}&page=${page}&size=${PAGE_SIZE}`,
