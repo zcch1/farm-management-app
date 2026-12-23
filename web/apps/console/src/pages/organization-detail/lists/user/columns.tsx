@@ -2,8 +2,9 @@ import type { User } from "@web/service/models/user";
 import type { Columns } from "@/components/table/Table";
 
 import { getDateFromStr } from "@/utils/time";
+import { ClipboardPen } from "lucide-react";
 
-export function getUserTableColumns(): Columns<User> {
+export function getUserTableColumns(): Columns<User, "actions"> {
     return [
         {
             key: "id",
@@ -15,7 +16,9 @@ export function getUserTableColumns(): Columns<User> {
             key: "organization_id",
             width: 80,
             head: () => <span>Organization ID</span>,
-            body: (row) => <span>{row.organization_id ? row.organization_id.slice(0, 6) : "--"}</span>,
+            body: (row) => (
+                <span>{row.organization_id ? row.organization_id.slice(0, 6) : "--"}</span>
+            ),
         },
         {
             key: "email",
@@ -38,8 +41,20 @@ export function getUserTableColumns(): Columns<User> {
         {
             key: "created_at",
             width: 120,
-            head: () => <span>Creation</span>,
+            head: () => <span>Created At</span>,
             body: (row) => <span>{getDateFromStr(row.created_at, "yyyy-mm-dd")}</span>,
+        },
+        {
+            key: "actions",
+            width: 80,
+            head: () => <span>Actions</span>,
+            body: (row) => (
+                <>
+                    <span>
+                        <ClipboardPen />
+                    </span>
+                </>
+            ),
         },
     ];
 }

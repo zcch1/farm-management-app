@@ -10,10 +10,3 @@
 
     background-color: var(--color-widget-bg);
 }
-
-.container > .batch_actions {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: var(--gap);
-}

@@ -1,12 +1,11 @@
 import Table from "@/components/table/Table";
 import { PAGE_SIZE } from "@/constants";
-import Create from "./actions/Create";
 import { getUserTableColumns } from "./columns";
-import { useUserList } from "./hooks/useUserList";
+import { useUserList } from "./useUserList";
 
-import styles from "./index.module.css";
+// import Create from "./Create";
 
-export default function UserPage() {
+export default function UserList() {
     const {
         page,
         totalPages,
@@ -28,14 +27,10 @@ export default function UserPage() {
     const userTableColumns = getUserTableColumns();
 
     return (
-        <main className={styles["container"]}>
-            <h2>Users</h2>
-
-            <section className={styles["batch_actions"]}>
-                <h4>- Actions</h4>
-
+        <>
+            {/* <section className={styles["batch_actions"]}>
                 <Create onCreate={onCreate} />
-            </section>
+            </section> */}
 
             <Table
                 cols={userTableColumns}
@@ -55,6 +50,6 @@ export default function UserPage() {
                 // ...
                 emptyFallback={<div>Nothing Found</div>}
             />
-        </main>
+        </>
     );
 }
