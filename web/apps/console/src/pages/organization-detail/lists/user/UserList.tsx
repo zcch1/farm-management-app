@@ -2,10 +2,14 @@ import Table from "@/components/table/Table";
 import { PAGE_SIZE } from "@/constants";
 import { getUserTableColumns } from "./columns";
 import { useUserList } from "./useUserList";
+import Create from "./Create";
 
-// import Create from "./Create";
+import styles from "./index.module.css";
+import { useParams } from "react-router";
 
 export default function UserList() {
+    const { oid } = useParams();
+
     const {
         page,
         totalPages,
@@ -17,7 +21,7 @@ export default function UserList() {
 
         setPage,
         addUser,
-    } = useUserList();
+    } = useUserList(oid);
 
     // User item operation event handlers.
     const onCreate = async () => {
@@ -27,10 +31,11 @@ export default function UserList() {
     const userTableColumns = getUserTableColumns();
 
     return (
-        <>
-            {/* <section className={styles["batch_actions"]}>
-                <Create onCreate={onCreate} />
-            </section> */}
+        <main className={styles["container"]}>
+            <section className={styles["batch_actions"]}>
+                <h4>- Actions</h4>
+                <Create oid={oid} onCreate={onCreate} />
+            </section>
 
             <Table
                 cols={userTableColumns}
@@ -50,6 +55,6 @@ export default function UserList() {
                 // ...
                 emptyFallback={<div>Nothing Found</div>}
             />
-        </>
+        </main>
     );
 }

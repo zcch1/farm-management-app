@@ -1,5 +1,4 @@
 import type { RequestCreateUser } from "@web/service/dtos/user";
-import type { User } from "@web/service/models/user";
 
 import Button from "@/components/button";
 import Modal from "@/components/modal";
@@ -12,6 +11,7 @@ import { ListPlus } from "lucide-react";
 const EMAIL_RULE = { required: true, min: 3, max: 50 };
 
 type Props = {
+    oid?: string;
     onCreate: () => Promise<void>;
 };
 
@@ -24,8 +24,14 @@ export default function Create(props: Props) {
             setLoadingCreate(true);
             // PERF: catch the request errors.
             try {
-                await service.post<RequestCreateUser, User>("/api/user", {
-                    body: fields,
+                if (!props.oid) throw new Error("oid is undefined");
+
+                await service.post<RequestCreateUser>("/api/user", {
+                    body: {
+                        organization_id: props.oid,
+                        ...fields,
+                    },
+                    kind: "empty",
                 });
                 setIsOpenCreateModal(false);
                 await props.onCreate();
@@ -48,14 +54,10 @@ export default function Create(props: Props) {
                 loading={loadingCreate}
                 confirmable
                 onConfirm={onSubmitCreate}
-                onClose={() => setIsOpenCreateModal(false)}>
+                onClose={() => setIsOpenCreateModal(false)}
+            >
                 <Form form={createForm}>
-                    <Form.Item
-                        name="email"
-                        label="Email"
-                        type="email"
-                        rules={EMAIL_RULE}
-                    />
+                    <Form.Item name="email" label="Email" type="email" rules={EMAIL_RULE} />
                     <Form.Item
                         name="password"
                         label="Password (min=3, max=30)"
