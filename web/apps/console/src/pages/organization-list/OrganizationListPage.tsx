@@ -10,10 +10,13 @@ import { useOrganizationList } from "./hooks/useOrganizationList";
 import { useState } from "react";
 
 import styles from "./index.module.css";
+import { useNavigate } from "react-router";
 
 // PERF: race conditions and loading for changing pages.
 // PERF: hover to show the whole name, location and time.
 export default function OrganizationPage() {
+    const navigate = useNavigate();
+
     const {
         page,
         totalPages,
@@ -32,22 +35,10 @@ export default function OrganizationPage() {
         setPage(nextPage);
     };
 
-    // Organization item operation event handlers.
-    const onEnter = (id: string) => {
-        // TODO: navigate to the detail page.
-        console.log(`ENTER: ${id}`);
-    };
-
+    // CUD event hadlers.
     const onCreate = async () => {
         await addOrganization();
     };
-
-    const [deleteTargetId, setDeleteTargetId] = useState<string>("");
-    const onDelete = async () => {
-        await removeOrganization();
-        setDeleteTargetId("");
-    };
-    const onCloseDelete = () => setDeleteTargetId("");
 
     const [updateTargetId, setUpdateTargetId] = useState<string>("");
     const updateTarget = organizations.find((org) => org.id === updateTargetId);
@@ -57,10 +48,18 @@ export default function OrganizationPage() {
     };
     const onCloseUpdate = () => setUpdateTargetId("");
 
-    // Register the event hooks to table items.
+    const [deleteTargetId, setDeleteTargetId] = useState<string>("");
+    const onDelete = async () => {
+        await removeOrganization();
+        setDeleteTargetId("");
+    };
+    const onCloseDelete = () => setDeleteTargetId("");
+
+    // Register the event hooks to table items,
+    // and create the table columns.
     const organizationTableColumns = getOrganizationTableColumns({
-        onEnter,
-        onEdit: (id) => setUpdateTargetId(id),
+        onEnter: (id: string) => navigate(`${id}`),
+        onUpdate: (id) => setUpdateTargetId(id),
         onDelete: (id) => setDeleteTargetId(id),
     });
 
@@ -98,8 +97,8 @@ export default function OrganizationPage() {
                 />
             </main>
 
-            <Delete oid={deleteTargetId} onDelete={onDelete} onClose={onCloseDelete} />
             <Update org={updateTarget} onUpdate={onUpdate} onClose={onCloseUpdate} />
+            <Delete oid={deleteTargetId} onDelete={onDelete} onClose={onCloseDelete} />
         </>
     );
 }

@@ -1,6 +1,7 @@
 import type { RouteObject } from "react-router";
 
-import OrganizationPage from "@/pages/organization/OrganizationPage";
+import OrganizationListPage from "@/pages/organization-list/OrganizationListPage";
+import OrganizationDetailPage from "@/pages/organization-detail/OrganizationDetailPage";
 // import DashboardPage from "@/pages/dashboard/DashboardPage";
 // import UserPage from "@/pages/user/UserPage";
 
@@ -10,19 +11,15 @@ import LoginPage from "@/pages/auth/LoginPage";
 import NotFoundPage from "@/pages/not-found/NotFoundPage";
 import { checkAuth, checkGuest } from "./loaders";
 
-import {
-    // LayoutDashboard, UserPen,
-    UserGroup,
-} from "lucide-react";
-
-type AppHandle = {
-    nav: string;
-    label: string;
-    icon: React.ReactNode;
-};
-type AppRouteObject = RouteObject & {
-    handle: AppHandle;
-};
+// type AppHandle = {
+//     nav: string;
+//     label: string;
+//     icon: React.ReactNode;
+// };
+// type AppRouteObject = RouteObject & {
+//     handle: AppHandle;
+// };
+type AppRouteObject = RouteObject;
 
 export const appRoutes: AppRouteObject[] = [
     // {
@@ -45,12 +42,16 @@ export const appRoutes: AppRouteObject[] = [
     // },
     {
         index: true,
-        Component: OrganizationPage,
-        handle: {
-            nav: "/",
-            label: "Home",
-            icon: <UserGroup />,
-        },
+        Component: OrganizationListPage,
+        // handle: {
+        //     nav: "/",
+        //     label: "Home",
+        //     icon: <UserGroup />,
+        // },
+    },
+    {
+        path: ":oid",
+        Component: OrganizationDetailPage,
     },
 ];
 

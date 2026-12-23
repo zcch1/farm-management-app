@@ -8,7 +8,7 @@ import styles from "./index.module.css";
 
 type Events = {
     onEnter: (id: string) => void;
-    onEdit: (id: string) => void;
+    onUpdate: (id: string) => void;
     onDelete: (id: string) => void;
 };
 
@@ -50,13 +50,14 @@ export function getOrganizationTableColumns(e: Events): Columns<Organization, "a
                         <LogIn />
                     </span>
 
-                    <span className={styles["action"]} onClick={() => e.onEdit(row.id)}>
+                    <span className={styles["action"]} onClick={() => e.onUpdate(row.id)}>
                         <ClipboardPen />
                     </span>
 
                     <span
                         className={[styles["action"], styles["delete"]].join(" ")}
-                        onClick={() => e.onDelete(row.id)}>
+                        onClick={() => e.onDelete(row.id)}
+                    >
                         <Trash />
                     </span>
                 </>
