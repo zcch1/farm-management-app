@@ -2,7 +2,7 @@ import type { TabItem } from "@/components/tabs";
 
 import Button from "@/components/button";
 import Tabs from "@/components/tabs";
-import UserList from "./lists/user/UserList";
+import UserList from "@/pages/user-list/UserList";
 import { useNavigate, useParams } from "react-router";
 import { ArrowLeft } from "lucide-react";
 
@@ -41,7 +41,10 @@ export default function OrganizationDetailPage() {
                 </section>
 
                 <section className={styles["content"]}>
-                    <Tabs<TabItems> initialKey="user" tabs={tabs} />
+                    <Tabs<TabItems>
+                        initialKey="user"
+                        tabs={tabs}
+                    />
                 </section>
             </main>
         </>

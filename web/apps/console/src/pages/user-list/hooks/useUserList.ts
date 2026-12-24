@@ -1,12 +1,12 @@
 import type { ResponsePage } from "@web/service/dtos/page";
-import type { User } from "@web/service/models/user";
+import type { User, UserRole } from "@web/service/models/user";
 
 import service from "@web/service";
 import { PAGE_SIZE } from "@/constants";
 import { UNDEFINED_OID } from "@/constants/errors";
 import { useEffect, useState } from "react";
 
-export function useUserList(oid?: string) {
+export function useUserList(oid?: string, role?: UserRole) {
     // Pagination.
     const [page, setPage] = useState(0);
     const [totalPages, setTotalPages] = useState(1);
@@ -20,11 +20,15 @@ export function useUserList(oid?: string) {
     const fetchList = async (page: number) => {
         setLoading(true);
         try {
-            if (!oid) throw new Error(UNDEFINED_OID);
+            let path: string;
+            if (role === "COLLECTOR") {
+                path = `/api/collector/list?page=${page}&size=${PAGE_SIZE}`;
+            } else {
+                if (!oid) throw new Error(UNDEFINED_OID);
+                path = `/api/user/list?oid=${oid}&page=${page}&size=${PAGE_SIZE}`;
+            }
 
-            const resp = await service.get<ResponsePage<User>>(
-                `/api/user/list?oid=${oid}&page=${page}&size=${PAGE_SIZE}`,
-            );
+            const resp = await service.get<ResponsePage<User>>(path);
 
             setTotalPages(Math.max(1, resp.total_pages));
             setTotalRows(resp.total_rows);

@@ -1,3 +1,5 @@
+import type { UserRole } from "@web/service/models/user";
+
 import Table from "@/components/table/Table";
 import { PAGE_SIZE } from "@/constants";
 import { getUserTableColumns } from "./columns";
@@ -12,8 +14,15 @@ import { useParams } from "react-router";
 
 import styles from "./index.module.css";
 
-export default function UserList() {
+type Props = {
+    // The role of the listed users.
+    // Omit it to list all non-admin users of the organization.
+    role?: UserRole;
+};
+
+export default function UserList(props: Props) {
     const { oid } = useParams();
+    const isCollectorList = props.role === "COLLECTOR";
 
     const { admin, loading: loadingAdmin, fetchAdmin } = useOrganizationAdmin(oid);
     const {
@@ -29,7 +38,7 @@ export default function UserList() {
         addUser,
         removeUser,
         replaceUser,
-    } = useUserList(oid);
+    } = useUserList(oid, props.role);
 
     // User item operation event handlers.
     const onCreate = async () => {
@@ -62,7 +71,7 @@ export default function UserList() {
 
     const userTableColumns = getUserTableColumns({
         onUpdate: (id) => setUpdateTargetId(id),
-        onSetAdmin: (id) => setSetAdminTargetId(id),
+        onSetAdmin: isCollectorList ? undefined : (id) => setSetAdminTargetId(id),
         onDelete: (id) => setDeleteTargetId(id),
     });
 
@@ -71,22 +80,28 @@ export default function UserList() {
             <main className={styles["container"]}>
                 <section className={styles["batch_actions"]}>
                     <h4>- Actions</h4>
-                    <Create oid={oid} onCreate={onCreate} />
+                    <Create
+                        oid={oid}
+                        role={props.role}
+                        onCreate={onCreate}
+                    />
                 </section>
 
-                <section>
-                    {loadingAdmin ? (
-                        <span>Loading...</span>
-                    ) : admin ? (
-                        <div>
-                            <span>
-                                Admin: {admin.name} | [{admin.email}]
-                            </span>
-                        </div>
-                    ) : (
-                        <span>Admin Not Set</span>
-                    )}
-                </section>
+                {!isCollectorList && (
+                    <section>
+                        {loadingAdmin ? (
+                            <span>Loading...</span>
+                        ) : admin ? (
+                            <div>
+                                <span>
+                                    Admin: {admin.name} | [{admin.email}]
+                                </span>
+                            </div>
+                        ) : (
+                            <span>Admin Not Set</span>
+                        )}
+                    </section>
+                )}
 
                 <Table
                     cols={userTableColumns}
@@ -108,9 +123,23 @@ export default function UserList() {
                 />
             </main>
 
-            <SetAdmin user={setAdminTarget} onSetAdmin={onSetAdmin} onClose={onCloseSetAdmin} />
-            <Update user={updateTarget} onUpdate={onUpdate} onClose={onCloseUpdate} />
-            <Delete uid={deleteTargetId} onDelete={onDelete} onClose={onCloseDelete} />
+            {!isCollectorList && (
+                <SetAdmin
+                    user={setAdminTarget}
+                    onSetAdmin={onSetAdmin}
+                    onClose={onCloseSetAdmin}
+                />
+            )}
+            <Update
+                user={updateTarget}
+                onUpdate={onUpdate}
+                onClose={onCloseUpdate}
+            />
+            <Delete
+                uid={deleteTargetId}
+                onDelete={onDelete}
+                onClose={onCloseDelete}
+            />
         </>
     );
 }

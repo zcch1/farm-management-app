@@ -8,7 +8,7 @@ import styles from "./index.module.css";
 
 type Events = {
     onUpdate: (id: string) => void;
-    onSetAdmin: (id: string) => void;
+    onSetAdmin?: (id: string) => void;
     onDelete: (id: string) => void;
 };
 
@@ -50,11 +50,17 @@ export function getUserTableColumns(e: Events): Columns<User, "actions"> {
             head: () => <span>Actions</span>,
             body: (row) => (
                 <>
-                    <span className={styles["action"]} onClick={() => e.onSetAdmin(row.id)}>
-                        <UserRoundShield />
-                    </span>
+                    {e.onSetAdmin && (
+                        <span
+                            className={styles["action"]}
+                            onClick={() => e.onSetAdmin?.(row.id)}>
+                            <UserRoundShield />
+                        </span>
+                    )}
 
-                    <span className={styles["action"]} onClick={() => e.onUpdate(row.id)}>
+                    <span
+                        className={styles["action"]}
+                        onClick={() => e.onUpdate(row.id)}>
                         <ClipboardPen />
                     </span>
 

@@ -1,4 +1,5 @@
 import type { RequestCreateUser } from "@web/service/dtos/user";
+import type { UserRole } from "@web/service/models/user";
 
 import Button from "@/components/button";
 import Modal from "@/components/modal";
@@ -13,25 +14,34 @@ const EMAIL_RULE = { required: true, min: 3, max: 50 };
 
 type Props = {
     oid?: string;
+    role?: UserRole;
     onCreate: () => Promise<void>;
 };
 
 export default function Create(props: Props) {
+    const isCollector = props.role === "COLLECTOR";
+
     const createForm = Form.useForm<RequestCreateUser>();
     const [isOpenCreateModal, setIsOpenCreateModal] = useState(false);
     const [loadingCreate, setLoadingCreate] = useState(false);
+
     const onSubmitCreate = () => {
         createForm.submit(async (fields: RequestCreateUser) => {
             setLoadingCreate(true);
+
             // PERF: catch the request errors.
             try {
-                if (!props.oid) throw new Error(UNDEFINED_OID);
+                if (!isCollector && !props.oid) throw new Error(UNDEFINED_OID);
 
+                const body: RequestCreateUser = {
+                    organization_id: isCollector ? "" : props.oid,
+                    role: isCollector ? "COLLECTOR" : "USER",
+                    ...fields,
+                };
+
+                // TODO: the collector organization id could be null.
                 await service.post<RequestCreateUser>("/api/user", {
-                    body: {
-                        organization_id: props.oid,
-                        ...fields,
-                    },
+                    body,
                     kind: "empty",
                 });
                 setIsOpenCreateModal(false);
@@ -50,22 +60,30 @@ export default function Create(props: Props) {
             </Button>
 
             <Modal
-                title="Create A User"
+                title={`Create A ${isCollector ? "Collector" : "User"}`}
                 isOpen={isOpenCreateModal}
                 loading={loadingCreate}
                 confirmable
                 onConfirm={onSubmitCreate}
-                onClose={() => setIsOpenCreateModal(false)}
-            >
+                onClose={() => setIsOpenCreateModal(false)}>
                 <Form form={createForm}>
-                    <Form.Item name="email" label="Email" type="email" rules={EMAIL_RULE} />
+                    <Form.Item
+                        name="email"
+                        label="Email"
+                        type="email"
+                        rules={EMAIL_RULE}
+                    />
                     <Form.Item
                         name="password"
                         label="Password (min=3, max=30)"
                         type="password"
                         rules={FORM_TEXT_RULE}
                     />
-                    <Form.Item name="name" label="Name (min=3, max=30)" rules={FORM_TEXT_RULE} />
+                    <Form.Item
+                        name="name"
+                        label="Name (min=3, max=30)"
+                        rules={FORM_TEXT_RULE}
+                    />
                 </Form>
             </Modal>
         </>

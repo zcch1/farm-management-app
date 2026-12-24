@@ -1,4 +1,5 @@
 import type { Organization } from "@web/service/models/organization";
+import type { TabItem } from "@/components/tabs";
 
 import Table from "@/components/table/Table";
 import { PAGE_SIZE } from "@/constants";
@@ -8,9 +9,25 @@ import Update from "./actions/Update";
 import { getOrganizationTableColumns } from "./columns";
 import { useOrganizationList } from "./hooks/useOrganizationList";
 import { useState } from "react";
+import { useNavigate } from "react-router";
 
 import styles from "./index.module.css";
-import { useNavigate } from "react-router";
+import UserList from "../user-list/UserList";
+import Tabs from "@/components/tabs";
+
+type TabItems = "organization" | "collector";
+const tabs: TabItem<TabItems>[] = [
+    {
+        key: "organization",
+        label: "Organizations",
+        children: <div>org</div>,
+    },
+    {
+        key: "collector",
+        label: "Collectors",
+        children: <UserList role="COLLECTOR" />,
+    },
+];
 
 // PERF: race conditions and loading for changing pages.
 // PERF: hover to show the whole name, location and time.
@@ -64,41 +81,45 @@ export default function OrganizationPage() {
     });
 
     return (
-        <>
-            <main className={styles["container"]}>
-                <h2>Organizations</h2>
+        <main className={styles["container"]}>
+            <section className={styles["batch_actions"]}>
+                <h4>- Actions</h4>
 
-                <section className={styles["batch_actions"]}>
-                    <h4>- Actions</h4>
+                <Create onCreate={onCreate} />
 
-                    <Create onCreate={onCreate} />
+                {/** <BatchUpdate /> */}
+                {/** <BatchDelete /> */}
+            </section>
 
-                    {/** <BatchUpdate /> */}
-                    {/** <BatchDelete /> */}
-                </section>
+            <Table
+                cols={organizationTableColumns}
+                rows={organizations}
+                // ...
+                page={page}
+                pageSize={PAGE_SIZE}
+                totalPages={totalPages}
+                totalRows={totalRows}
+                onPageChange={onPageChange}
+                // ...
+                loading={loading}
+                loadingFallback={<div>Loading...</div>}
+                // ...
+                error={error}
+                errorFallback={<div>Failed to Fecth Data</div>}
+                // ...
+                emptyFallback={<div>Nothing Found</div>}
+            />
 
-                <Table
-                    cols={organizationTableColumns}
-                    rows={organizations}
-                    // ...
-                    page={page}
-                    pageSize={PAGE_SIZE}
-                    totalPages={totalPages}
-                    totalRows={totalRows}
-                    onPageChange={onPageChange}
-                    // ...
-                    loading={loading}
-                    loadingFallback={<div>Loading...</div>}
-                    // ...
-                    error={error}
-                    errorFallback={<div>Failed to Fecth Data</div>}
-                    // ...
-                    emptyFallback={<div>Nothing Found</div>}
-                />
-            </main>
-
-            <Update org={updateTarget} onUpdate={onUpdate} onClose={onCloseUpdate} />
-            <Delete oid={deleteTargetId} onDelete={onDelete} onClose={onCloseDelete} />
-        </>
+            <Update
+                org={updateTarget}
+                onUpdate={onUpdate}
+                onClose={onCloseUpdate}
+            />
+            <Delete
+                oid={deleteTargetId}
+                onDelete={onDelete}
+                onClose={onCloseDelete}
+            />
+        </main>
     );
 }

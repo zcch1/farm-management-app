@@ -1,6 +1,6 @@
 import type { RouteObject } from "react-router";
 
-import OrganizationListPage from "@/pages/organization-list/OrganizationListPage";
+import HomePage from "@/pages/home/HomePage";
 import OrganizationDetailPage from "@/pages/organization-detail/OrganizationDetailPage";
 // import DashboardPage from "@/pages/dashboard/DashboardPage";
 // import UserPage from "@/pages/user/UserPage";
@@ -42,7 +42,7 @@ export const appRoutes: AppRouteObject[] = [
     // },
     {
         index: true,
-        Component: OrganizationListPage,
+        Component: HomePage,
         // handle: {
         //     nav: "/",
         //     label: "Home",
