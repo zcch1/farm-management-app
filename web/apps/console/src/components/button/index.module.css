@@ -5,10 +5,6 @@
     justify-content: center;
     gap: var(--gap);
 
-    border: none;
-    border-radius: var(--round-sm);
-    padding: calc(var(--gap) / 2) var(--gap);
-
     cursor: pointer;
 }
 

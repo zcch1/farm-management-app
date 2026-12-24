@@ -5,8 +5,8 @@ import { SquareArrowRightExit } from "lucide-react";
 
 import styles from "./index.module.css";
 
-const AVATAR_URI = "https://assets.devcham.xyz/avatar-foreigner.png";
-const LOGO_URI = "https://assets.devcham.xyz/farmap-logo-white.jpeg";
+// const AVATAR_URI = "https://assets.devcham.xyz/avatar-foreigner.png";
+// const LOGO_URI = "https://assets.devcham.xyz/farmap-logo-white.jpeg";
 
 export default function Titlebar() {
     const navigate = useNavigate();
@@ -27,14 +27,17 @@ export default function Titlebar() {
 
     return (
         <header className={styles["titlebar"]}>
-            <img src={LOGO_URI} />
+            {/* <img src={LOGO_URI} /> */}
+            <span># FARMAP</span>
 
             <div className={styles["profile"]}>
                 <div className={styles["info"]}>
                     <span>{user?.name ?? "--"}</span>
-                    <span>{user?.email ?? "--"}</span>
+                    <span> | </span>
+                    <span>[{user?.email ?? "--"}]</span>
                 </div>
-                <img src={AVATAR_URI} />
+
+                {/* <img src={AVATAR_URI} /> */}
                 <button onClick={logout}>
                     <SquareArrowRightExit />
                 </button>

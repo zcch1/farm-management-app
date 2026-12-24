@@ -27,7 +27,8 @@
 /** Initializations */
 body {
     margin: 0;
-    font-family: sans-serif;
+    /* font-family: sans-serif; */
+    font-family: monospace;
     font-size: var(--fs-md);
     background-color: var(--color-bg);
 }
@@ -53,6 +54,7 @@ button {
 
 button {
     box-sizing: border-box;
+    font-family: monospace;
 }
 
 input:focus {

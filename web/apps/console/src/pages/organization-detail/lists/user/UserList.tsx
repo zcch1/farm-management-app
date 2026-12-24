@@ -1,5 +1,3 @@
-import type { User } from "@web/service/models/user";
-
 import Table from "@/components/table/Table";
 import { PAGE_SIZE } from "@/constants";
 import { getUserTableColumns } from "./columns";
@@ -82,7 +80,7 @@ export default function UserList() {
                     ) : admin ? (
                         <div>
                             <span>
-                                Admin: {admin.name} | {admin.email}
+                                Admin: {admin.name} | [{admin.email}]
                             </span>
                         </div>
                     ) : (
