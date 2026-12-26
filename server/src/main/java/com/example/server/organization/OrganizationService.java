@@ -19,6 +19,10 @@ public class OrganizationService {
         this.repo = repo;
     }
 
+    public Organization readOne(String oid) {
+        return repo.selectById(oid);
+    }
+
     public ResponsePage<ResponseOrganization> readList(int size, int page) {
         int totalRows = repo.selectCount();
 

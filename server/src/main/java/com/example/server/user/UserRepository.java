@@ -37,9 +37,9 @@ public interface UserRepository {
         SELECT id, organization_id, email, name, role, created_at
         FROM users
         WHERE deleted_at IS NULL
-        <set>
-            <if test="oid != null">organization_id = #{oid}</if>
-        </set>
+            <if test="oid != null">
+            AND organization_id = #{oid}
+            </if>
             AND role = #{role}::user_role
         ORDER BY created_at DESC
         LIMIT #{limit} OFFSET #{offset}

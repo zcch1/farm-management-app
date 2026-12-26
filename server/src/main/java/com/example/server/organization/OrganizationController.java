@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import com.example.server.common.model.dto.ResponsePage;
+import com.example.server.organization.model.Organization;
 import com.example.server.organization.model.dto.RequestCreateOrganization;
 import com.example.server.organization.model.dto.RequestUpdateOrganization;
 import com.example.server.organization.model.dto.ResponseOrganization;
@@ -34,6 +35,13 @@ public class OrganizationController {
     ) {
         this.serv = serv;
         this.userServ = userServ;
+    }
+
+    @GetMapping("/{oid}")
+    public ResponseEntity<Organization> getDetail(
+        @PathVariable(required = true) String oid
+    ) {
+        return ResponseEntity.ok(serv.readOne(oid));
     }
 
     @GetMapping("/list")
