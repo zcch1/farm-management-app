@@ -28,7 +28,7 @@ export default function Titlebar() {
     return (
         <header className={styles["titlebar"]}>
             {/* <img src={LOGO_URI} /> */}
-            <span># FARMAP</span>
+            <strong># FARMAP</strong>
 
             <div className={styles["profile"]}>
                 <div className={styles["info"]}>
