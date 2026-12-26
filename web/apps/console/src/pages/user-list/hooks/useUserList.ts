@@ -6,7 +6,9 @@ import { PAGE_SIZE } from "@/constants";
 import { UNDEFINED_OID } from "@/constants/errors";
 import { useEffect, useState } from "react";
 
-export function useUserList(oid?: string, role?: UserRole) {
+type UserListRole = Extract<UserRole, "USER" | "COLLECTOR">;
+
+export function useUserList(oid?: string, role: UserListRole = "USER") {
     // Pagination.
     const [page, setPage] = useState(0);
     const [totalPages, setTotalPages] = useState(1);

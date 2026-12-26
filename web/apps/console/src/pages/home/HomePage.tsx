@@ -2,7 +2,7 @@ import type { TabItem } from "@/components/tabs";
 
 import Tabs from "@/components/tabs";
 import OrganizationList from "@/pages/organization-list/OrganizationList";
-import UserList from "@/pages/user-list/UserList";
+import CollectorList from "@/pages/user-list/CollectorList";
 
 import styles from "./index.module.css";
 
@@ -16,7 +16,7 @@ const tabs: TabItem<TabItems>[] = [
     {
         key: "collector",
         label: "Collectors",
-        children: <UserList role="COLLECTOR" />,
+        children: <CollectorList />,
     },
 ];
 
@@ -25,10 +25,7 @@ export default function HomePage() {
         <main className={styles["container"]}>
             <h2>Home</h2>
 
-            <Tabs<TabItems>
-                initialKey="organization"
-                tabs={tabs}
-            />
+            <Tabs<TabItems> initialKey="organization" tabs={tabs} />
         </main>
     );
 }
