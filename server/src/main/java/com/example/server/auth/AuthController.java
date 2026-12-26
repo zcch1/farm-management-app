@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.example.server.auth.model.dto.RequestAuthLogin;
+import com.example.server.user.model.UserRole;
 import com.example.server.user.model.dto.ResponseUser;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -33,7 +34,44 @@ public class AuthController {
         this.serv = serv;
     }
 
-    @PostMapping("/login")
+    @PostMapping("/console/login")
+    public ResponseEntity<ResponseUser> consoleLogin(
+        @Valid @RequestBody RequestAuthLogin body,
+        HttpServletRequest req,
+        HttpServletResponse res
+    ) {
+        var user = serv.validateUser(body);
+        if (user == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+        }
+        if (user.role() != UserRole.ROOT) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+        }
+
+        HttpSession oldSession = req.getSession(false);
+        if (oldSession != null) oldSession.invalidate();
+
+        HttpSession session = req.getSession(true);
+        session.setAttribute("userId", user.id());
+
+        // Setup the authentication context.
+        var auth = new UsernamePasswordAuthenticationToken(
+            user.id(),
+            null,
+            List.of(new SimpleGrantedAuthority("ROLE_" + user.role()))
+        );
+
+        SecurityContext context = SecurityContextHolder.createEmptyContext();
+        context.setAuthentication(auth);
+        SecurityContextHolder.setContext(context);
+
+        new HttpSessionSecurityContextRepository()
+            .saveContext(context, req, res);
+
+        return ResponseEntity.ok(user);
+    }
+    
+    @PostMapping("/user/login")
     public ResponseEntity<ResponseUser> login(
         @Valid @RequestBody RequestAuthLogin body,
         HttpServletRequest req,

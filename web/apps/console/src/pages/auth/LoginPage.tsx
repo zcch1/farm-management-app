@@ -14,7 +14,7 @@ type InputKind = "email" | "password";
 const ERROR_PROMPTS = {
     NO_EMAIL: "PLEASE PROVIDE EMAIL",
     NO_PASSWORD: "PLEASE PROVIDE PASSWORD",
-    WRONG_PASSWORD: "WRONG PASSWORD",
+    WRONG_PASSWORD: "EMAIL WRONG PASSWORD",
     INTERNAL_ERROR: "INTERNAL ERROR",
     // PERF: maybe we should distinguish the disconnected
     // and the connection refused?
@@ -65,7 +65,7 @@ export default function LoginPage() {
         }
 
         try {
-            const resp = await service.post<RequestAuthLogin, User>("/api/auth/login", {
+            const resp = await service.post<RequestAuthLogin, User>("/api/auth/console/login", {
                 body: {
                     email,
                     password,
@@ -95,7 +95,7 @@ export default function LoginPage() {
 
             <form className={styles["form"]} onSubmit={login}>
                 <section>
-                    <label htmlFor="username">Username</label>
+                    <label htmlFor="email">Email</label>
                     <input
                         id="email"
                         name="email"
