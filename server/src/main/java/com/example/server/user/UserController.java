@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.example.server.common.model.dto.ResponsePage;
+import com.example.server.user.model.UserRole;
 import com.example.server.user.model.dto.RequestCreateUser;
 import com.example.server.user.model.dto.RequestPatchPassword;
 import com.example.server.user.model.dto.RequestUpdateUser;
@@ -33,6 +34,13 @@ public class UserController {
 
     @PostMapping
     public ResponseEntity<ResponseUser> postUser(@Valid @RequestBody RequestCreateUser body) {
+        if (body.role() == UserRole.ROOT || body.role() == UserRole.ADMIN) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
+        if (body.role() == UserRole.USER && body.organizationId().length() != 16) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        }
+
         serv.create(body);
         return ResponseEntity.created(null).build();
     }
@@ -59,6 +67,14 @@ public class UserController {
     ) {
         if (oid.length() != 16) return ResponseEntity.badRequest().build();
         return ResponseEntity.ok(serv.readListByOrganizationId(oid, size, page));
+    }
+
+    @GetMapping("/collector/list")
+    public ResponseEntity<ResponsePage<ResponseUser>> getCollectorList(
+        @RequestParam(required = true) int size,
+        @RequestParam(required = true) int page
+    ) {
+        return ResponseEntity.ok(serv.readCollectors(size, page));
     }
 
     @PatchMapping("/{uid}")

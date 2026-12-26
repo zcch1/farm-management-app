@@ -15,12 +15,15 @@ public interface UserRepository {
     @Select("SELECT count(*) FROM users WHERE organization_id = #{oid} AND deleted_at IS NULL AND role != 'ADMIN'")
     int selectCountByOrganizationId(String oid);
 
+    @Select("SELECT count(*) FROM users WHERE role = 'COLLECTOR' AND deleted_at IS NULL")
+    int selectCollectorCount();
+
     @Select("""
         INSERT INTO users (
-            id, organization_id, email, password, name
+            id, organization_id, email, password, name, role
         )
         SELECT
-            #{id}, #{organizationId}, #{email}, #{password}, #{name}
+            #{id}, #{organizationId}, #{email}, #{password}, #{name}, #{role}::user_role
         ON CONFLICT (email) WHERE deleted_at IS NULL DO NOTHING
         RETURNING id
     """)
@@ -30,16 +33,23 @@ public interface UserRepository {
     ResponseUser selectById(String id);
 
     @Select("""
+        <script>
         SELECT id, organization_id, email, name, role, created_at
         FROM users
-        WHERE organization_id = #{oid} AND deleted_at IS NULL AND role != 'ADMIN'
+        WHERE deleted_at IS NULL
+        <set>
+            <if test="oid != null">organization_id = #{oid}</if>
+        </set>
+            AND role = #{role}::user_role
         ORDER BY created_at DESC
         LIMIT #{limit} OFFSET #{offset}
+        </script>
     """)
     List<ResponseUser> selectLimitedByOrganizationId(
         String oid,
         int limit,
-        int offset
+        int offset,
+        UserRole role
     );
 
     @Select("SELECT id, organization_id, email, password, name, role, created_at, deleted_at FROM users WHERE email = #{email} AND deleted_at IS NULL")

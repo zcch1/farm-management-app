@@ -24,7 +24,7 @@ export function useUserList(oid?: string, role: UserListRole = "USER") {
         try {
             let path: string;
             if (role === "COLLECTOR") {
-                path = `/api/collector/list?page=${page}&size=${PAGE_SIZE}`;
+                path = `/api/user/collector/list?page=${page}&size=${PAGE_SIZE}`;
             } else {
                 if (!oid) throw new Error(UNDEFINED_OID);
                 path = `/api/user/list?oid=${oid}&page=${page}&size=${PAGE_SIZE}`;
@@ -57,7 +57,7 @@ export function useUserList(oid?: string, role: UserListRole = "USER") {
         // Minus the page when the current page is the last page,
         // and the last page has only one row of data.
         const shouldChangePage = page === totalPages - 1 && totalRows % PAGE_SIZE === 1;
-        const nextPage = Math.max(1, shouldChangePage ? page - 1 : page);
+        const nextPage = Math.max(0, shouldChangePage ? page - 1 : page);
 
         setPage(nextPage);
         await fetchList(nextPage);

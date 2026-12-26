@@ -67,23 +67,14 @@ export default function Create(props: Props) {
                 onConfirm={onSubmitCreate}
                 onClose={() => setIsOpenCreateModal(false)}>
                 <Form form={createForm}>
-                    <Form.Item
-                        name="email"
-                        label="Email"
-                        type="email"
-                        rules={EMAIL_RULE}
-                    />
+                    <Form.Item name="email" label="Email" type="email" rules={EMAIL_RULE} />
                     <Form.Item
                         name="password"
                         label="Password (min=3, max=30)"
                         type="password"
                         rules={FORM_TEXT_RULE}
                     />
-                    <Form.Item
-                        name="name"
-                        label="Name (min=3, max=30)"
-                        rules={FORM_TEXT_RULE}
-                    />
+                    <Form.Item name="name" label="Name (min=3, max=30)" rules={FORM_TEXT_RULE} />
                 </Form>
             </Modal>
         </>

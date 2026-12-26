@@ -43,9 +43,11 @@ public class UserService {
     // NOTE: it's unnecessary to optmize the single one more
     // query, because pg CTE introduces too much complexity.
     public void create(RequestCreateUser body)  {
-        var org = orgRepo.selectById(body.organizationId());
-        if (org == null) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        if (body.role() == UserRole.USER) {
+            var org = orgRepo.selectById(body.organizationId());
+            if (org == null) {
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+            }
         }
 
         var uid = RandomId.get16();
@@ -55,7 +57,7 @@ public class UserService {
             body.email(),
             passwordEncoder.encode(body.password()),
             body.name(),
-            null,
+            body.role(),
             null,
             null
         );
@@ -76,7 +78,7 @@ public class UserService {
         int div = totalRows / size;
         int totalPages = mod == 0 ? div : (div + 1);
 
-        List<ResponseUser> responseRows = repo.selectLimitedByOrganizationId(oid, size, size * page);
+        List<ResponseUser> responseRows = repo.selectLimitedByOrganizationId(oid, size, size * page, UserRole.USER);
 
         return new ResponsePage<ResponseUser>(
             page,
@@ -85,6 +87,25 @@ public class UserService {
             totalRows,
             responseRows
         );
+    }
+
+    public ResponsePage<ResponseUser> readCollectors(int size, int page) {
+        int totalRows = repo.selectCollectorCount();
+
+        int mod = totalRows % size;
+        int div = totalRows / size;
+        int totalPages = mod == 0 ? div : (div + 1);
+
+        List<ResponseUser> responseRows = repo.selectLimitedByOrganizationId(null, size, size * page, UserRole.COLLECTOR);
+
+        return new ResponsePage<ResponseUser>(
+            page,
+            size,
+            totalPages,
+            totalRows,
+            responseRows
+        );
+        
     }
 
     public ResponseUser readUser(String uid) {
