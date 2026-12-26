@@ -1,4 +1,8 @@
 :root {
+    --font: monospace;
+    --fs-sm: 12px;
+    --fs-md: 14px;
+
     --color-bg: #f6f6f6;
     --color-widget-bg: #ffffff;
     --color-fg: #1f1f1f;
@@ -14,9 +18,6 @@
     --round-lg: 0;
     /* --round-lg: 20px; */
 
-    --fs-sm: 12px;
-    --fs-md: 14px;
-
     --i-size: 18px;
 }
 
@@ -27,8 +28,7 @@
 /** Initializations */
 body {
     margin: 0;
-    /* font-family: sans-serif; */
-    font-family: monospace;
+    font-family: var(--font);
     font-size: var(--fs-md);
     background-color: var(--color-bg);
 }
@@ -54,7 +54,7 @@ button {
 
 button {
     box-sizing: border-box;
-    font-family: monospace;
+    font-family: var(--font);
 }
 
 input:focus {
