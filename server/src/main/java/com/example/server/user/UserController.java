@@ -2,6 +2,8 @@ package com.example.server.user;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -24,6 +26,7 @@ import com.example.server.user.model.dto.ResponseUser;
 import jakarta.validation.Valid;
 
 @Controller
+@EnableMethodSecurity
 @RequestMapping("/api/user")
 public class UserController {
     private final UserService serv;
@@ -32,6 +35,7 @@ public class UserController {
         this.serv = serv;
     }
 
+    @PreAuthorize("hasAnyRole('ROOT')")
     @PostMapping
     public ResponseEntity<ResponseUser> postUser(@Valid @RequestBody RequestCreateUser body) {
         if (body.role() == UserRole.ROOT || body.role() == UserRole.ADMIN) {
@@ -59,6 +63,9 @@ public class UserController {
         return ResponseEntity.ok(me);
     }
 
+    // ADMIN can know all the farmers (USER) of the organization,
+    // and he can also get the COLLECTOR list.
+    @PreAuthorize("hasAnyRole('ROOT', 'ADMIN')")
     @GetMapping("/list")
     public ResponseEntity<ResponsePage<ResponseUser>> getList(
         @RequestParam(required = true) String oid,
@@ -69,6 +76,7 @@ public class UserController {
         return ResponseEntity.ok(serv.readListByOrganizationId(oid, size, page));
     }
 
+    @PreAuthorize("hasAnyRole('ROOT', 'ADMIN')")
     @GetMapping("/collector/list")
     public ResponseEntity<ResponsePage<ResponseUser>> getCollectorList(
         @RequestParam(required = true) int size,
@@ -77,6 +85,8 @@ public class UserController {
         return ResponseEntity.ok(serv.readCollectors(size, page));
     }
 
+    // Every role could do this, but we constraint the details
+    // of what they can update.
     @PatchMapping("/{uid}")
     public ResponseEntity<ResponseUser> patch(
         @PathVariable String uid,
@@ -86,7 +96,7 @@ public class UserController {
         return ResponseEntity.ok().build();
     }
 
-    // Change password when the user is logged in.
+    // Change password when the user is "logged in".
     // PERF: not used yet.
     @PatchMapping("/{id}/password")
     public ResponseEntity<Void> patchPassword(
@@ -113,6 +123,7 @@ public class UserController {
     //     return ResponseEntity.ok(user);
     // }
 
+    @PreAuthorize("hasAnyRole('ROOT')")
     @DeleteMapping("/{uid}")
     public ResponseEntity<Void> delete(@PathVariable String uid) {
         serv.delete(uid);

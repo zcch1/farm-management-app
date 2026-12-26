@@ -50,8 +50,7 @@ public class SecurityConfig {
             "/api/auth/console/login",
                         "/api/auth/user/login",
                         "/api/user/me"
-                    )
-                    .permitAll()
+                    ).permitAll()
                     .anyRequest().authenticated()
             )
             .sessionManagement(session -> 

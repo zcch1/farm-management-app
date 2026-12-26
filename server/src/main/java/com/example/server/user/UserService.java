@@ -117,7 +117,7 @@ public class UserService {
 
     @Transactional
     public void update(String uid, RequestUpdateUser body) {
-        // Need to distinguish the role update and the profile update.
+        // TODO: need to distinguish the role update and the profile update.
         
         // PERF: not found.
         if (body.role() != null) {

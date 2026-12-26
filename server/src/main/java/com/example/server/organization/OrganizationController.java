@@ -1,6 +1,8 @@
 package com.example.server.organization;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,6 +26,7 @@ import jakarta.validation.Valid;
 // TODO: allow ROOT to operate the organizations only.
 // Remember to update the access control!
 @Controller
+@EnableMethodSecurity
 @RequestMapping("/api/organization")
 public class OrganizationController {
     public final OrganizationService serv;
@@ -44,6 +47,7 @@ public class OrganizationController {
         return ResponseEntity.ok(serv.readOne(oid));
     }
 
+    @PreAuthorize("hasAnyRole('ROOT')")
     @GetMapping("/list")
     public ResponseEntity<ResponsePage<ResponseOrganization>> getList(
         @RequestParam (required = true) int size,
@@ -52,7 +56,10 @@ public class OrganizationController {
         // TODO: including the number of farms, farmers.
         return ResponseEntity.ok(serv.readList(size, page));
     }
-
+    
+    // USER doesn't need to know if he is the admin or not,
+    // the admin could know himself is the admin.
+    @PreAuthorize("hasAnyRole('ROOT')")
     @GetMapping("/{oid}/admin")
     public ResponseEntity<ResponseUser> getAdmin(
         @PathVariable String oid
@@ -60,8 +67,9 @@ public class OrganizationController {
         return ResponseEntity.ok(userServ.readOrganizationAdmin(oid));
     }
 
+    @PreAuthorize("hasAnyRole('ROOT')")
     @PostMapping
-    public ResponseEntity<ResponseOrganization> postItem(@Valid @RequestBody RequestCreateOrganization body) {
+    public ResponseEntity<ResponseOrganization> postOrganization(@Valid @RequestBody RequestCreateOrganization body) {
         var org = serv.createItem(body);
         var res = new ResponseOrganization(
           org.getId(),
@@ -72,8 +80,9 @@ public class OrganizationController {
         return ResponseEntity.created(null).body(res);
     }
 
+    @PreAuthorize("hasAnyRole('ROOT')")
     @PatchMapping("/{oid}")
-    public ResponseEntity<ResponseOrganization> patchItem(
+    public ResponseEntity<ResponseOrganization> patchOrganization(
         @PathVariable String oid,
         @Valid @RequestBody RequestUpdateOrganization body
     ) {
@@ -87,6 +96,7 @@ public class OrganizationController {
         return ResponseEntity.ok(res);
     }
 
+    @PreAuthorize("hasAnyRole('ROOT')")
     @DeleteMapping("/{oid}")
     public ResponseEntity<Void> deleteItem(@PathVariable String oid) {
         serv.deleteItem(oid);
