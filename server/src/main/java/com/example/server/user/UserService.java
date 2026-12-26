@@ -3,6 +3,9 @@ package com.example.server.user;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -117,15 +120,47 @@ public class UserService {
 
     @Transactional
     public void update(String uid, RequestUpdateUser body) {
-        // TODO: need to distinguish the role update and the profile update.
-        
-        // PERF: not found.
-        if (body.role() != null) {
+        var user = repo.selectById(uid);
+        if (user == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+
+        // Only the ROOT can assign the ADMIN of an organization.
+        // But every account can call this API, so we validate the user role
+        // inside of this endpoint service layer instead of using the `PreAuthorize`.
+        Authentication auth = SecurityContextHolder
+            .getContext()
+            .getAuthentication();
+        UserRole currentRole = auth.getAuthorities().stream()
+            .map(GrantedAuthority::getAuthority)
+            .findFirst()
+            .map(s -> UserRole.valueOf(s.substring("ROLE_".length())))
+            .orElseThrow(
+                () -> new ResponseStatusException(HttpStatus.UNAUTHORIZED)
+            );
+
+        if (body.role() == UserRole.ADMIN && currentRole != UserRole.ROOT) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
+
+        if (body.role() == UserRole.ADMIN) {
             repo.updateRoleById(uid, UserRole.ADMIN);
             repo.updateRoleToUserByNewAdminId(uid);
             return;
         }
 
+        // If it's not updating the user role, then we need to distinguish
+        // the ROOT, ADMIN and the USER, COLLECTOR.
+        // USER and COLLECTOR are not allowed to change others profiles.
+        String currentUid = (String)auth.getPrincipal();
+        if (
+            (currentRole == UserRole.USER || currentRole == UserRole.COLLECTOR) &&
+            currentUid != uid
+        ) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
+
+        // If the request contains the role field, we just ignore it.
         if (body.email() != null || body.name() != null) {
             var newUser = new User(uid, body.organizationId(), body.email(), null, body.name(), null, null, null);
 

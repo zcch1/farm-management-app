@@ -51,9 +51,6 @@ public class AuthController {
         HttpSession oldSession = req.getSession(false);
         if (oldSession != null) oldSession.invalidate();
 
-        HttpSession session = req.getSession(true);
-        session.setAttribute("userId", user.id());
-
         // Setup the authentication context.
         var auth = new UsernamePasswordAuthenticationToken(
             user.id(),
@@ -84,9 +81,6 @@ public class AuthController {
 
         HttpSession oldSession = req.getSession(false);
         if (oldSession != null) oldSession.invalidate();
-
-        HttpSession session = req.getSession(true);
-        session.setAttribute("userId", user.id());
 
         // Setup the authentication context.
         var auth = new UsernamePasswordAuthenticationToken(
