@@ -18,6 +18,7 @@ import com.example.server.user.model.UserRole;
 import com.example.server.user.model.dto.RequestCreateUser;
 import com.example.server.user.model.dto.RequestPatchPassword;
 import com.example.server.user.model.dto.RequestUpdateUser;
+import com.example.server.user.model.dto.ResponseMe;
 import com.example.server.user.model.dto.ResponseUser;
 import com.example.server.utils.RandomId;
 
@@ -110,8 +111,8 @@ public class UserService {
         
     }
 
-    public ResponseUser readUser(String uid) {
-        return repo.selectById(uid);
+    public ResponseMe readMe(String uid) {
+        return repo.selectMyByUid(uid);
     }
 
     public ResponseUser readOrganizationAdmin(String oid) {

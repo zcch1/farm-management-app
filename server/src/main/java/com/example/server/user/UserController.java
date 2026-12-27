@@ -21,6 +21,7 @@ import com.example.server.user.model.UserRole;
 import com.example.server.user.model.dto.RequestCreateUser;
 import com.example.server.user.model.dto.RequestPatchPassword;
 import com.example.server.user.model.dto.RequestUpdateUser;
+import com.example.server.user.model.dto.ResponseMe;
 import com.example.server.user.model.dto.ResponseUser;
 
 import jakarta.validation.Valid;
@@ -50,9 +51,9 @@ public class UserController {
     }
 
     @GetMapping("/me")
-    public ResponseEntity<ResponseUser> getMe(Authentication auth) {
+    public ResponseEntity<ResponseMe> getMe(Authentication auth) {
         // `getName()` is the shortcut of returning the `String` typed `getPrincipal()`.
-        var me = serv.readUser(auth.getName());
+        var me = serv.readMe(auth.getName());
         if (me == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }

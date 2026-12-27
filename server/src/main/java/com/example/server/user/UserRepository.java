@@ -3,11 +3,13 @@ package com.example.server.user;
 import java.util.List;
 
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.ResultMap;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
 
 import com.example.server.user.model.User;
 import com.example.server.user.model.UserRole;
+import com.example.server.user.model.dto.ResponseMe;
 import com.example.server.user.model.dto.ResponseUser;
 
 @Mapper
@@ -31,6 +33,18 @@ public interface UserRepository {
 
     @Select("SELECT id, organization_id, email, password, name, role, created_at FROM users WHERE id = #{id} AND deleted_at IS NULL")
     ResponseUser selectById(String id);
+
+    @ResultMap("com.example.server.user.UserRepository.meMap")
+    @Select("""
+        SELECT
+            u.id, u.organization_id, u.email, u.name, u.role, u.created_at,
+            o.id AS org_id, o.name AS org_name, o.location AS org_location, o.created_at AS org_created_at
+        FROM users u
+        LEFT JOIN organizations o ON u.organization_id = o.id
+        WHERE u.id = #{uid}
+    """
+    )
+    ResponseMe selectMyByUid(String uid);
 
     @Select("""
         <script>

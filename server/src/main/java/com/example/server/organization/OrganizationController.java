@@ -23,8 +23,6 @@ import com.example.server.user.model.dto.ResponseUser;
 
 import jakarta.validation.Valid;
 
-// TODO: allow ROOT to operate the organizations only.
-// Remember to update the access control!
 @Controller
 @EnableMethodSecurity
 @RequestMapping("/api/organization")
@@ -38,13 +36,6 @@ public class OrganizationController {
     ) {
         this.serv = serv;
         this.userServ = userServ;
-    }
-
-    @GetMapping("/{oid}")
-    public ResponseEntity<Organization> getDetail(
-        @PathVariable(required = true) String oid
-    ) {
-        return ResponseEntity.ok(serv.readOne(oid));
     }
 
     @PreAuthorize("hasAnyRole('ROOT')")

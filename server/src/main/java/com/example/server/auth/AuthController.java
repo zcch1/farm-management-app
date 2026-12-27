@@ -96,7 +96,8 @@ public class AuthController {
         new HttpSessionSecurityContextRepository()
             .saveContext(context, req, res);
 
-        return ResponseEntity.ok(user);
+        // Don't respond the user, this endpoint is used for authentication only.
+        return ResponseEntity.ok().build();
     }
 
     // TODO: reset password when the user not logged in.

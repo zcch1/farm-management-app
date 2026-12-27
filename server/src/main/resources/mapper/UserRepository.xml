@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.server.user.UserRepository">
+
+    <resultMap id="userMap"
+        type="com.example.server.user.model.dto.ResponseUser">
+        <constructor>
+            <arg name="id"             column="id"              javaType="java.lang.String"/>
+            <arg name="organizationId" column="organization_id" javaType="java.lang.String"/>
+            <arg name="email"          column="email"           javaType="java.lang.String"/>
+            <arg name="name"           column="name"            javaType="java.lang.String"/>
+            <arg name="role"           column="role"            javaType="com.example.server.user.model.UserRole"/>
+            <arg name="createdAt"      column="created_at"      javaType="java.time.Instant"/>
+        </constructor>
+    </resultMap>
+
+    <resultMap id="organizationMap"
+        type="com.example.server.organization.model.dto.ResponseOrganization">
+        <constructor>
+            <arg name="id"        column="org_id"        javaType="java.lang.String"/>
+            <arg name="name"      column="org_name"      javaType="java.lang.String"/>
+            <arg name="location"  column="org_location"  javaType="java.lang.String"/>
+            <arg name="createdAt" column="org_created_at" javaType="java.time.Instant"/>
+        </constructor>
+    </resultMap>
+
+    <resultMap id="meMap"
+        type="com.example.server.user.model.dto.ResponseMe">
+        <constructor>
+            <arg name="user"
+                javaType="com.example.server.user.model.dto.ResponseUser"
+                resultMap="userMap"/>
+            <arg name="organization"
+                javaType="com.example.server.organization.model.dto.ResponseOrganization"
+                resultMap="organizationMap"/>
+        </constructor>
+    </resultMap>
+
+</mapper>

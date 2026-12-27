@@ -43,6 +43,15 @@ with `isAuthenticated() == true` and `getName() == "anonymousUser"`.
 `OrganizationController.getDetail`: any authenticated role (USER, COLLECTOR, ADMIN) reads any
 organization. TODO in controller already says restrict to ROOT.
 
+> NOTE:
+> The problem is not all users need to get their own organization details,
+> but it is an authenticated user could request this for other organization details.
+>
+> SOLUTION:
+> Keep the login endpoint just for authentication, and the `/api/user/me` responds the
+> user profiles and the other data including this organization details.
+> So the frontend need to request `/api/user/me` after logging in successfully.
+
 ## 4. `postUser` does not validate COLLECTOR membership
 
 `UserController.postUser`: ROOT creates ADMIN is blocked; USER requires org id length 16 and
