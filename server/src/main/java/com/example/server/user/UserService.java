@@ -152,7 +152,7 @@ public class UserService {
         // If it's not updating the user role, then we need to distinguish
         // the ROOT, ADMIN and the USER, COLLECTOR.
         // USER and COLLECTOR are not allowed to change others profiles.
-        String currentUid = (String)auth.getPrincipal();
+        String currentUid = auth.getName();
         if (
             (currentRole == UserRole.USER || currentRole == UserRole.COLLECTOR) &&
             currentUid != uid

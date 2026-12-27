@@ -13,7 +13,15 @@ Ordered easy -> hard.
 `logout` invalidates session only; does not call `SecurityContextHolder.clearContext()`
 (filter clears at request end, so mostly hygiene).
 
-## 2. Anonymous request reaches `/api/user/me`
+> NOTE:
+> Previously, I only invalidated the session during logout.
+> However, the `SecurityContext` is still hold by the spring security.
+> This might cause stale authentication information to be accessed in the same logout request, even though I don't have the subsequent code in the logout request.
+>
+> SOLUTION:
+> And the solution is using the spring security logout API instead of creating the endpoint manually.
+
+## 2. Anonymous request reaches `/api/user/me` [x]
 
 `/api/user/me` is `permitAll()`. Spring anonymous auth yields `AnonymousAuthenticationToken`
 with `isAuthenticated() == true` and `getName() == "anonymousUser"`.
@@ -21,6 +29,14 @@ with `isAuthenticated() == true` and `getName() == "anonymousUser"`.
 - `getMe` passes the `auth != null && auth.isAuthenticated()` check.
 - Falls through to `readUser("anonymousUser")` -> 404 instead of 401.
 - Needs `auth instanceof AnonymousAuthenticationToken` check, or remove `permitAll()`.
+
+> NOTE:
+> This is actually not a problem in my previous code I guess.
+> The problem is i handled the authentication in the `/api/user/me` manually,
+> all I need to do is keep this endpoint be able to accessed only after the user authentication by spring security internally.
+>
+> SOLUTION:
+> Just remove the `/api/user/me` from the `permitAll()` request list.
 
 ## 3. `GET /api/organization/{oid}` has no role check
 

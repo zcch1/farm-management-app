@@ -67,8 +67,7 @@ public class SecurityConfig {
                 auth
                     .requestMatchers(
             "/api/auth/console/login",
-                        "/api/auth/user/login",
-                        "/api/user/me"
+                        "/api/auth/user/login"
                     ).permitAll()
                     .anyRequest().authenticated()
             )

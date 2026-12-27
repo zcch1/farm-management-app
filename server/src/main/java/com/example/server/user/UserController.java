@@ -51,12 +51,8 @@ public class UserController {
 
     @GetMapping("/me")
     public ResponseEntity<ResponseUser> getMe(Authentication auth) {
-        if (auth == null || !auth.isAuthenticated()) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
-        }
-
-        var userId = auth.getName();
-        var me = serv.readUser(userId);
+        // `getName()` is the shortcut of returning the `String` typed `getPrincipal()`.
+        var me = serv.readUser(auth.getName());
         if (me == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
