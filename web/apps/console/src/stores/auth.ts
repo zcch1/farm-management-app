@@ -9,7 +9,7 @@ type UserState = {
 };
 
 type UserActions = {
-    setUser: (user: User, organization: Organization) => void;
+    setUser: (user: User, organization?: Organization) => void;
     clear: () => void;
 };
 

@@ -23,5 +23,5 @@ export type RequestUpdateUser = {
 
 export type ResponseMe = {
     user: User;
-    organization: Organization;
+    organization?: Organization;
 };
