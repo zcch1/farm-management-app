@@ -99,12 +99,5 @@ public class AuthController {
         return ResponseEntity.ok(user);
     }
 
-    @PostMapping("/logout")
-    public ResponseEntity<Void> logout(HttpServletRequest req) {
-        HttpSession session = req.getSession(false);
-        if (session != null) session.invalidate();
-        return ResponseEntity.noContent().build();
-    }
-
     // TODO: reset password when the user not logged in.
 }

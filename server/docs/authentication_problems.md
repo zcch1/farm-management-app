@@ -8,7 +8,7 @@ Ordered easy -> hard.
 
 # Easy
 
-## 1. Logout hygiene
+## 1. Logout hygiene [x]
 
 `logout` invalidates session only; does not call `SecurityContextHolder.clearContext()`
 (filter clears at request end, so mostly hygiene).
