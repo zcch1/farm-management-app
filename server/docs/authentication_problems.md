@@ -8,7 +8,7 @@ Ordered easy -> hard.
 
 # Easy
 
-## 1. Logout hygiene [x]
+## 1. [x] Logout hygiene
 
 `logout` invalidates session only; does not call `SecurityContextHolder.clearContext()`
 (filter clears at request end, so mostly hygiene).
@@ -21,7 +21,7 @@ Ordered easy -> hard.
 > SOLUTION:
 > And the solution is using the spring security logout API instead of creating the endpoint manually.
 
-## 2. Anonymous request reaches `/api/user/me` [x]
+## 2. [x] Anonymous request reaches `/api/user/me`
 
 `/api/user/me` is `permitAll()`. Spring anonymous auth yields `AnonymousAuthenticationToken`
 with `isAuthenticated() == true` and `getName() == "anonymousUser"`.
@@ -38,7 +38,7 @@ with `isAuthenticated() == true` and `getName() == "anonymousUser"`.
 > SOLUTION:
 > Just remove the `/api/user/me` from the `permitAll()` request list.
 
-## 3. `GET /api/organization/{oid}` has no role check
+## 3. [x] `GET /api/organization/{oid}` has no role check
 
 `OrganizationController.getDetail`: any authenticated role (USER, COLLECTOR, ADMIN) reads any
 organization. TODO in controller already says restrict to ROOT.
@@ -52,7 +52,7 @@ organization. TODO in controller already says restrict to ROOT.
 > user profiles and the other data including this organization details.
 > So the frontend need to request `/api/user/me` after logging in successfully.
 
-## 4. `postUser` does not validate COLLECTOR membership
+## 4. [x] `postUser` does not validate COLLECTOR membership
 
 `UserController.postUser`: ROOT creates ADMIN is blocked; USER requires org id length 16 and
 existing org; COLLECTOR gets neither check -> can be created with null/arbitrary organizationId.
@@ -60,7 +60,7 @@ existing org; COLLECTOR gets neither check -> can be created with null/arbitrary
 > NOTE:
 > This is deliberately designed.
 
-## 5. Unvalidated pagination inputs (enables 500 / unbounded reads)
+## 5. [x] Unvalidated pagination inputs (enables 500 / unbounded reads)
 
 `size=0` -> `totalRows % size` ArithmeticException -> 500. Negative page/size -> SQL error.
 Large size -> bulk dump. Applies to user list, collector list, organization list. Business-level
