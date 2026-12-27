@@ -1,5 +1,6 @@
 package com.example.server.organization;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -12,9 +13,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.example.server.common.model.dto.ResponsePage;
-import com.example.server.organization.model.Organization;
 import com.example.server.organization.model.dto.RequestCreateOrganization;
 import com.example.server.organization.model.dto.RequestUpdateOrganization;
 import com.example.server.organization.model.dto.ResponseOrganization;
@@ -44,6 +45,13 @@ public class OrganizationController {
         @RequestParam (required = true) int size,
         @RequestParam (required = true) int page
     ) {
+        if (size < 1 || size > 100) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        }
+        if (page < 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        }
+
         // TODO: including the number of farms, farmers.
         return ResponseEntity.ok(serv.readList(size, page));
     }

@@ -57,11 +57,20 @@ organization. TODO in controller already says restrict to ROOT.
 `UserController.postUser`: ROOT creates ADMIN is blocked; USER requires org id length 16 and
 existing org; COLLECTOR gets neither check -> can be created with null/arbitrary organizationId.
 
+> NOTE:
+> This is deliberately designed.
+
 ## 5. Unvalidated pagination inputs (enables 500 / unbounded reads)
 
 `size=0` -> `totalRows % size` ArithmeticException -> 500. Negative page/size -> SQL error.
 Large size -> bulk dump. Applies to user list, collector list, organization list. Business-level
 validation missing (e.g. `size <= 100`, `page >= 0`).
+
+> NOTE:
+> This is a small point, but it makes sense.
+>
+> SOLUTION:
+> Constraint the pagination inputs with boundaries. Like `page >= 0` and `1 <= size <= 100`.
 
 ---
 

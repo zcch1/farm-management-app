@@ -69,6 +69,13 @@ public class UserController {
         @RequestParam(required = true) int size,
         @RequestParam(required = true) int page
     ) {
+        if (size < 1 || size > 100) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        }
+        if (page < 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        }
+
         if (oid.length() != 16) return ResponseEntity.badRequest().build();
         return ResponseEntity.ok(serv.readListByOrganizationId(oid, size, page));
     }
@@ -79,6 +86,13 @@ public class UserController {
         @RequestParam(required = true) int size,
         @RequestParam(required = true) int page
     ) {
+        if (size < 1 || size > 100) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        }
+        if (page < 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        }
+
         return ResponseEntity.ok(serv.readCollectors(size, page));
     }
 
