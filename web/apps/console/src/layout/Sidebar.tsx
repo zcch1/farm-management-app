@@ -13,7 +13,7 @@ export default function Sidebar() {
     const navigate = useNavigate();
     const user = useUserStore((state) => state.user);
 
-    const clearUser = useUserStore((state) => state.clearUser);
+    const logout = useUserStore((state) => state.clear);
 
     return (
         <section className={styles["sidebar"]}>
@@ -29,8 +29,7 @@ export default function Sidebar() {
                             to={r.handle.nav}
                             className={({ isActive }) =>
                                 [styles["navlink"], isActive ? styles["active"] : ""].join(" ")
-                            }
-                        >
+                            }>
                             {r.handle.icon}
                             <span>{r.handle.label}</span>
                         </NavLink>
@@ -61,11 +60,10 @@ export default function Sidebar() {
                                 kind: "empty",
                             })
                             .finally(() => {
-                                clearUser();
+                                logout();
                                 navigate("/login");
                             });
-                    }}
-                >
+                    }}>
                     <SquareArrowRightExit />
                     <span>Sign Out</span>
                 </button>

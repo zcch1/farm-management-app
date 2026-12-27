@@ -12,7 +12,7 @@ export default function Titlebar() {
     const navigate = useNavigate();
 
     const user = useUserStore((state) => state.user);
-    const clearUser = useUserStore((state) => state.clearUser);
+    const clearUserStore = useUserStore((state) => state.clear);
 
     const logout = () => {
         service
@@ -20,7 +20,7 @@ export default function Titlebar() {
                 kind: "empty",
             })
             .finally(() => {
-                clearUser();
+                clearUserStore();
                 navigate("/login");
             });
     };

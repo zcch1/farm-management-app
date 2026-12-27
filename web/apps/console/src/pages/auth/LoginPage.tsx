@@ -1,5 +1,5 @@
+import type { ResponseMe } from "@web/service/dtos/user";
 import type { RequestAuthLogin } from "@web/service/dtos/auth";
-import type { User } from "@web/service/models/user";
 
 import { useState } from "react";
 
@@ -65,14 +65,16 @@ export default function LoginPage() {
         }
 
         try {
-            const resp = await service.post<RequestAuthLogin, User>("/api/auth/console/login", {
+            await service.post<RequestAuthLogin>("/api/auth/console/login", {
                 body: {
                     email,
                     password,
                 },
+                kind: "empty",
             });
 
-            setUser(resp);
+            const resp = await service.get<ResponseMe>("/api/user/me");
+            setUser(resp.user, resp.organization);
             navigate("/");
         } catch (e) {
             switch (e) {

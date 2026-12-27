@@ -1,40 +1,39 @@
-import type { User } from "@web/service/models/user";
+import type { ResponseMe } from "@web/service/dtos/user";
 
-import { useUserStore } from "@/stores/auth";
 import service from "@web/service";
-
+import { useUserStore } from "@/stores/auth";
 import { redirect } from "react-router";
 
 export async function checkAuth() {
-    const { setUser, clearUser } = useUserStore.getState();
+    const { setUser, clear } = useUserStore.getState();
 
     try {
-        const resp = await service.get<User>("/api/user/me");
-        setUser(resp);
+        const resp = await service.get<ResponseMe>("/api/user/me");
+        setUser(resp.user, resp.organization);
     } catch (e) {
         const needRedirect = e instanceof TypeError || e === 401;
         if (needRedirect) {
-            clearUser();
+            clear();
             throw redirect("/login");
         }
     }
 }
 
 export async function checkGuest() {
-    const { user, setUser, clearUser } = useUserStore.getState();
+    const { user, setUser, clear } = useUserStore.getState();
 
     if (user) {
         throw redirect("/");
     }
 
-    let resp: User;
+    let resp: ResponseMe;
     try {
-        resp = await service.get<User>("/api/user/me");
+        resp = await service.get<ResponseMe>("/api/user/me");
     } catch {
-        clearUser();
+        clear();
         return;
     }
 
-    if (resp) setUser(resp);
+    if (resp) setUser(resp.user, resp.organization);
     throw redirect("/");
 }

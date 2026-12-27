@@ -1,5 +1,4 @@
 import type { Organization } from "@web/service/models/organization";
-import type { TabItem } from "@/components/tabs";
 
 import Table from "@/components/table/Table";
 import { PAGE_SIZE } from "@/constants";
@@ -12,22 +11,6 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 
 import styles from "./index.module.css";
-import UserList from "../user-list/UserList";
-import Tabs from "@/components/tabs";
-
-type TabItems = "organization" | "collector";
-const tabs: TabItem<TabItems>[] = [
-    {
-        key: "organization",
-        label: "Organizations",
-        children: <div>org</div>,
-    },
-    {
-        key: "collector",
-        label: "Collectors",
-        children: <UserList role="COLLECTOR" />,
-    },
-];
 
 // PERF: race conditions and loading for changing pages.
 // PERF: hover to show the whole name, location and time.
@@ -110,16 +93,8 @@ export default function OrganizationPage() {
                 emptyFallback={<div>Nothing Found</div>}
             />
 
-            <Update
-                org={updateTarget}
-                onUpdate={onUpdate}
-                onClose={onCloseUpdate}
-            />
-            <Delete
-                oid={deleteTargetId}
-                onDelete={onDelete}
-                onClose={onCloseDelete}
-            />
+            <Update org={updateTarget} onUpdate={onUpdate} onClose={onCloseUpdate} />
+            <Delete oid={deleteTargetId} onDelete={onDelete} onClose={onCloseDelete} />
         </main>
     );
 }
