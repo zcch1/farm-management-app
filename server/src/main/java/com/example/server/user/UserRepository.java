@@ -97,7 +97,7 @@ public interface UserRepository {
         )
         </script>
     """)
-    int updateById(User user);
+    int updateByUser(User user);
 
     // Use these 2 sqls in trasaction when setting up the ADMIN role,
     // there is only one ADMIN allowed in a single organization.
@@ -113,7 +113,7 @@ public interface UserRepository {
             WHERE id = #{uid}
         ) AND role = 'ADMIN' AND id != #{uid}
     """)
-    int updateRoleToUserByNewAdminId(String uid);
+    int updateOldAdminToUser(String uid);
 
     // @Select("""
     //     UPDATE users SET organization_id = #{oid}

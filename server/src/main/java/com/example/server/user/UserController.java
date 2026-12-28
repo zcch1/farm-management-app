@@ -104,9 +104,11 @@ public class UserController {
     @PatchMapping("/{uid}")
     public ResponseEntity<ResponseUser> patch(
         @PathVariable String uid,
-        @Valid @RequestBody RequestUpdateUser body
+        @Valid @RequestBody RequestUpdateUser body,
+        Authentication auth
     ) {
-        serv.update(uid, body);
+        String currentId = auth.getName();
+        serv.update(currentId, uid, body);
         return ResponseEntity.ok().build();
     }
 

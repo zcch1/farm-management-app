@@ -120,54 +120,44 @@ public class UserService {
     }
 
     @Transactional
-    public void update(String uid, RequestUpdateUser body) {
-        var user = repo.selectById(uid);
-        if (user == null) {
+    public void update(String currentId, String uid, RequestUpdateUser body) {
+        var actor = repo.selectById(currentId);
+        if (actor == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+        if (!currentId.equals(uid) && actor.role() != UserRole.ROOT) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
+
+        var target = repo.selectById(uid);
+        if (target == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
 
-        // Only the ROOT can assign the ADMIN of an organization.
-        // But every account can call this API, so we validate the user role
-        // inside of this endpoint service layer instead of using the `PreAuthorize`.
-        Authentication auth = SecurityContextHolder
-            .getContext()
-            .getAuthentication();
-        UserRole currentRole = auth.getAuthorities().stream()
-            .map(GrantedAuthority::getAuthority)
-            .findFirst()
-            .map(s -> UserRole.valueOf(s.substring("ROLE_".length())))
-            .orElseThrow(
-                () -> new ResponseStatusException(HttpStatus.UNAUTHORIZED)
-            );
-
-        if (body.role() == UserRole.ADMIN && currentRole != UserRole.ROOT) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        // Role changes:
+        // - Only ROOT can change roles.
+        // - ROOT cannot change own role.
+        if (body.role() != null) {
+            if (actor.role() != UserRole.ROOT) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+            }
+            if (currentId.equals(uid)) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+            }
         }
 
         if (body.role() == UserRole.ADMIN) {
             repo.updateRoleById(uid, UserRole.ADMIN);
-            repo.updateRoleToUserByNewAdminId(uid);
+            repo.updateOldAdminToUser(uid);
             return;
         }
 
-        // If it's not updating the user role, then we need to distinguish
-        // the ROOT, ADMIN and the USER, COLLECTOR.
-        // USER and COLLECTOR are not allowed to change others profiles.
-        String currentUid = auth.getName();
-        if (
-            (currentRole == UserRole.USER || currentRole == UserRole.COLLECTOR) &&
-            currentUid != uid
-        ) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
-        }
-
-        // If the request contains the role field, we just ignore it.
         if (body.email() != null || body.name() != null) {
-            var newUser = new User(uid, body.organizationId(), body.email(), null, body.name(), null, null, null);
-
-            int row = repo.updateById(newUser);
-            if (row == 0) throw new ResponseStatusException(HttpStatus.CONFLICT);
-            return;
+            var newUser = new User(uid, null, body.email(), null, body.name(), null, null, null);
+            int rows = repo.updateByUser(newUser);
+            if (rows == 0) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT);
+            }
         }
     }
 

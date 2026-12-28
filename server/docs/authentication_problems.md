@@ -110,6 +110,12 @@ validation missing (e.g. `size <= 100`, `page >= 0`).
 - `organizationId` in request body is silently ignored by `updateById` SQL (only email/name
   updated) -> no org-move bypass, but confusing dead field.
 
+> NOTE:
+> There is not much to say, this API just needs to be refactored by the conditions above.
+>
+> SOLUTION:
+> Refactored the API.
+
 ## 8. Cross-organization reads by ADMIN
 
 - `GET /api/user/list?oid=...` requires ROLE ROOT or ADMIN but never checks
