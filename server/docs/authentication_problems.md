@@ -58,7 +58,7 @@ organization. TODO in controller already says restrict to ROOT.
 existing org; COLLECTOR gets neither check -> can be created with null/arbitrary organizationId.
 
 > NOTE:
-> This is deliberately designed.
+> This is deliberately designed. Collectors don't belongs to any organization.
 
 ## 5. [x] Unvalidated pagination inputs (enables 500 / unbounded reads)
 
@@ -84,6 +84,16 @@ validation missing (e.g. `size <= 100`, `page >= 0`).
 - Only protection is knowing target's current password.
 - No session invalidation after password change.
 - `selectPasswordById` returns null for unknown/deleted id -> NPE -> 500.
+
+> NOTE:
+> Read the user ID from the security context instead of the path variable.
+> And invalidate the session and related context.
+> Furthermore, we could use the spring session or manage it manually with a database table
+> to keep only one user device is logged in or when the user changes his password,
+> log out all the other logged in devices' sessions.
+>
+> SOLUTION:
+> Use `SecurityContextLogoutHandler` to call it's method `logout()` we defined it in the security config.
 
 ## 7. Terminal `patch /api/user/{uid}` has no access control
 

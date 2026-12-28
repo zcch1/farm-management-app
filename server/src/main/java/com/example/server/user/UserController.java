@@ -5,6 +5,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,6 +25,8 @@ import com.example.server.user.model.dto.RequestUpdateUser;
 import com.example.server.user.model.dto.ResponseMe;
 import com.example.server.user.model.dto.ResponseUser;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 
 @Controller
@@ -109,15 +112,22 @@ public class UserController {
 
     // Change password when the user is "logged in".
     // PERF: not used yet.
-    @PatchMapping("/{id}/password")
+    @PatchMapping("/password")
     public ResponseEntity<Void> patchPassword(
-        @PathVariable String id,
-        @Valid @RequestBody RequestPatchPassword body
+        @Valid @RequestBody RequestPatchPassword body,
+        HttpServletRequest req,
+        HttpServletResponse res,
+        Authentication auth
     ) {
-        int rows = serv.updatePassword(id, body);
+        String currentId = auth.getName();
+
+        int rows = serv.updatePassword(currentId, body);
         if (rows == 0) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
+
+        // Clear the session and related context when the password is changed.
+        new SecurityContextLogoutHandler().logout(req, res, auth);
         return ResponseEntity.ok(null);
     }
 

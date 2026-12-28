@@ -172,7 +172,11 @@ public class UserService {
     }
 
     public int updatePassword(String uid, RequestPatchPassword body) {
-        var currentPassword = repo.selectPasswordById(uid);
+        String currentPassword = repo.selectPasswordById(uid);
+        if (currentPassword == null) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+
         boolean matches = passwordEncoder.matches(body.currentPassword(), currentPassword);
         if (!matches) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
