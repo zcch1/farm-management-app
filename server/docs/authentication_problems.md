@@ -76,7 +76,7 @@ validation missing (e.g. `size <= 100`, `page >= 0`).
 
 # Medium
 
-## 6. `patch /api/user/{id}/password` has no ownership check
+## 6. [x] `patch /api/user/{id}/password` has no ownership check
 
 `UserController.patchPassword` -> `UserService.updatePassword`.
 
@@ -95,7 +95,7 @@ validation missing (e.g. `size <= 100`, `page >= 0`).
 > SOLUTION:
 > Use `SecurityContextLogoutHandler` to call it's method `logout()` we defined it in the security config.
 
-## 7. Terminal `patch /api/user/{uid}` has no access control
+## 7. [x] Terminal `patch /api/user/{uid}` has no access control
 
 `UserController.patch` -> `UserService.update` (line ~131-161).
 
@@ -116,14 +116,14 @@ validation missing (e.g. `size <= 100`, `page >= 0`).
 > SOLUTION:
 > Refactored the API.
 
-## 8. Cross-organization reads by ADMIN
+## 8. [ ] Cross-organization reads by ADMIN
 
 - `GET /api/user/list?oid=...` requires ROLE ROOT or ADMIN but never checks
   `currentAdmin.organizationId == oid`. ADMIN can list users of any organization.
 - `GET /api/user/collector/list` returns all collectors globally to any ADMIN.
   Confirm whether global collector visibility is intended.
 
-## 9. Login logic
+## 9. [ ] Login logic
 
 - `AuthController.login` (`/api/auth/user/login`) accepts ROOT as well; ROOT-only boundary
   exists only on `/console/login`. Confirm intended.
@@ -135,7 +135,7 @@ validation missing (e.g. `size <= 100`, `page >= 0`).
 
 # Hard
 
-## 10. Stale identity in session (no revalidation per request)
+## 10. [ ] Stale identity in session (no revalidation per request)
 
 Auth state (`userId` + `ROLE_*`) is stored in the session security context and never rechecked
 against DB.
