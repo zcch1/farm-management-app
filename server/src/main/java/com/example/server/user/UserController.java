@@ -70,7 +70,8 @@ public class UserController {
     public ResponseEntity<ResponsePage<ResponseUser>> getList(
         @RequestParam(required = true) String oid,
         @RequestParam(required = true) int size,
-        @RequestParam(required = true) int page
+        @RequestParam(required = true) int page,
+        Authentication auth
     ) {
         if (size < 1 || size > 100) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
@@ -80,7 +81,9 @@ public class UserController {
         }
 
         if (oid.length() != 16) return ResponseEntity.badRequest().build();
-        return ResponseEntity.ok(serv.readListByOrganizationId(oid, size, page));
+
+        String uid = auth.getName();
+        return ResponseEntity.ok(serv.readListByOrganizationId(uid, oid, size, page));
     }
 
     @PreAuthorize("hasAnyRole('ROOT', 'ADMIN')")

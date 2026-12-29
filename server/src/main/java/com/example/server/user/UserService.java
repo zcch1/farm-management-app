@@ -71,10 +71,20 @@ public class UserService {
     }
 
     public ResponsePage<ResponseUser> readListByOrganizationId(
+        String uid,
         String oid,
         int size,
         int page
     ) {
+        // Disallow the ADMIN to query other organizations' user lists.
+        var actor = repo.selectById(uid);
+        if (actor == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+        if (actor.organizationId() != oid) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
+
         int totalRows = repo.selectCountByOrganizationId(oid);
 
         int mod = totalRows % size;

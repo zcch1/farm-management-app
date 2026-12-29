@@ -116,12 +116,18 @@ validation missing (e.g. `size <= 100`, `page >= 0`).
 > SOLUTION:
 > Refactored the API.
 
-## 8. [ ] Cross-organization reads by ADMIN
+## 8. [x] Cross-organization reads by ADMIN
 
 - `GET /api/user/list?oid=...` requires ROLE ROOT or ADMIN but never checks
   `currentAdmin.organizationId == oid`. ADMIN can list users of any organization.
 - `GET /api/user/collector/list` returns all collectors globally to any ADMIN.
   Confirm whether global collector visibility is intended.
+
+> NOTE:
+> Collector list could be fetched by all ADMINs globally, I intended for this design.
+>
+> SOLUTION:
+> Just validate if the ADMIN is requesting the user lists of his own organization.
 
 ## 9. [ ] Login logic
 
