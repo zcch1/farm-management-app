@@ -14,7 +14,7 @@ type InputKind = "email" | "password";
 const ERROR_PROMPTS = {
     NO_EMAIL: "PLEASE PROVIDE EMAIL",
     NO_PASSWORD: "PLEASE PROVIDE PASSWORD",
-    WRONG_PASSWORD: "EMAIL WRONG PASSWORD",
+    WRONG_PASSWORD: "WRONG EMAIL OR PASSWORD",
     INTERNAL_ERROR: "INTERNAL ERROR",
     // PERF: maybe we should distinguish the disconnected
     // and the connection refused?
