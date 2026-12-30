@@ -81,7 +81,7 @@ public class UserService {
         if (actor == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
-        if (actor.organizationId() != oid) {
+        if (actor.organizationId() != oid && actor.role() != UserRole.ROOT) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         }
 
