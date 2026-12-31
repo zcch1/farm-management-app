@@ -78,6 +78,9 @@ public class AuthController {
         if (user == null) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         }
+        if (user.role() == UserRole.ROOT) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+        }
 
         HttpSession oldSession = req.getSession(false);
         if (oldSession != null) oldSession.invalidate();

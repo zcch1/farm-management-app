@@ -129,13 +129,17 @@ validation missing (e.g. `size <= 100`, `page >= 0`).
 > SOLUTION:
 > Just validate if the ADMIN is requesting the user lists of his own organization.
 
-## 9. [ ] Login logic
+## 9. [x] Login logic
 
 - `AuthController.login` (`/api/auth/user/login`) accepts ROOT as well; ROOT-only boundary
   exists only on `/console/login`. Confirm intended.
 - `AuthService.validateUser` returns null for unknown email without hashing, giving response
   timing difference between unknown email and wrong password (user enumeration side channel).
 - No lockout / attempt limit on either login endpoint (business decision).
+
+> SOLUTION:
+> Disallow ROOT to log into the user platform.
+> And add a hard coded timeout when the user logs in with a incorrect email or password.
 
 ---
 

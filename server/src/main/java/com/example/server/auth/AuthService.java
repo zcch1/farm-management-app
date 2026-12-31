@@ -18,12 +18,27 @@ public class AuthService {
         this.passwordEncoder = passwordEncoder;
     }
 
+    // PERF: use a progressive throttling with Redis would be better.
+    private void loginLockout() {
+        try {
+            Thread.sleep(1000);
+        } catch (Exception e) {
+            System.err.println(e);
+        }
+    }
+
     public ResponseUser validateUser(RequestAuthLogin req) {
         var user = userRepo.selectByEmail(req.email());
-        if (user == null) return null;
+        if (user == null) {
+            loginLockout();
+            return null;
+        }
 
         boolean matches = passwordEncoder.matches(req.password(), user.getPassword());
-        if (!matches) return null;
+        if (!matches) {
+            loginLockout();
+            return null;
+        }
 
         return new ResponseUser(
             user.getId(),
