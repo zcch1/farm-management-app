@@ -41,7 +41,7 @@ public interface UserRepository {
             o.id AS org_id, o.name AS org_name, o.location AS org_location, o.created_at AS org_created_at
         FROM users u
         LEFT JOIN organizations o ON u.organization_id = o.id
-        WHERE u.id = #{uid}
+        WHERE u.id = #{uid} AND deleted_at IS NULL
     """
     )
     ResponseMe selectMeByUid(String uid);
