@@ -44,7 +44,7 @@ public interface UserRepository {
         WHERE u.id = #{uid}
     """
     )
-    ResponseMe selectMyByUid(String uid);
+    ResponseMe selectMeByUid(String uid);
 
     @Select("""
         <script>

@@ -122,7 +122,7 @@ public class UserService {
     }
 
     public ResponseMe readMe(String uid) {
-        return repo.selectMyByUid(uid);
+        return repo.selectMeByUid(uid);
     }
 
     public ResponseUser readOrganizationAdmin(String oid) {
