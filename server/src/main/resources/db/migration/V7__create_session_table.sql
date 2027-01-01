@@ -1,0 +1,6 @@
+CREATE TABLE sessions (
+    id VARCHAR(16) PRIMARY KEY NOT NULL UNIQUE,
+    user_id VARCHAR(16) NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    expired_at TIMESTAMPTZ
+);

@@ -5,7 +5,7 @@ Goal: replace `HttpSession`-based Spring Security authentication with own opaque
 > [!NOTE] WHY TO REFACTOR?
 > Until the session is expired or the user logs out, there will be 2 problems with the past implementation (spring security session only).
 > This refactor exists to resolve the problem #10 in `authentication_problems.md`.
-> 
+>
 > - **Stale Identity**: when the user is deleted, the session is still valid.
 > - **Stale Role**: when the user role is changed by ROOT, the session has a stale role.
 
@@ -35,36 +35,36 @@ Goal: replace `HttpSession`-based Spring Security authentication with own opaque
 ## Places to touch
 
 - [ ] `config/SecurityConfig.java`
-  - [ ] switch session policy to stateless.
-  - [ ] register auth session filter at correct position.
-  - [ ] remove/replace `.logout(...)` HttpSession-based config (keep or replace with DB logout).
-  - [ ] keep all other config: cors, csrf, authorizeHttpRequests, exceptionHandling, headers.
+    - [ ] switch session policy to stateless.
+    - [ ] register auth session filter at correct position.
+    - [ ] remove/replace `.logout(...)` HttpSession-based config (keep or replace with DB logout).
+    - [ ] keep all other config: cors, csrf, authorizeHttpRequests, exceptionHandling, headers.
 - [ ] `auth/AuthController.java`
-  - [ ] `/api/auth/user/login`: drop old-session invalidation, drop SecurityContext setup/save, create DB session, set cookie.
-  - [ ] `/api/auth/console/login`: same changes, keep ROOT-only check.
-  - [ ] logout handling: revoke DB session + clear cookie (wherever it lives).
-  - [ ] login hygiene: delete/replace any existing session for incoming cookie (session fixation).
+    - [ ] `/api/auth/user/login`: drop old-session invalidation, drop SecurityContext setup/save, create DB session, set cookie.
+    - [ ] `/api/auth/console/login`: same changes, keep ROOT-only check.
+    - [ ] logout handling: revoke DB session + clear cookie (wherever it lives).
+    - [ ] login hygiene: delete/replace any existing session for incoming cookie (session fixation).
 - [ ] `auth/AuthService.java`
-  - [ ] login flow creates session (or controller calls session service).
-  - [ ] logout helper / revocation hook if service-owned.
+    - [ ] login flow creates session (or controller calls session service).
+    - [ ] logout helper / revocation hook if service-owned.
 - [ ] `user/UserController.java`
-  - [ ] `patchPassword`: revoke session(s) per decision above; replace `SecurityContextLogoutHandler` usage; clear cookie if logging out.
-  - [ ] confirm auth-related methods (`getMe`, `getList`, `patch`, `patchPassword`) need no other change.
+    - [ ] `patchPassword`: revoke session(s) per decision above; replace `SecurityContextLogoutHandler` usage; clear cookie if logging out.
+    - [ ] confirm auth-related methods (`getMe`, `getList`, `patch`, `patchPassword`) need no other change.
 - [ ] `user/UserService.java`
-  - [ ] `updatePassword`: trigger session revocation (all devices, per decision).
-  - [ ] `update` (role changes): confirm NO session work needed (filter reads DB).
-  - [ ] `delete`: confirm NO session work needed (join filters deleted users).
+    - [ ] `updatePassword`: trigger session revocation (all devices, per decision).
+    - [ ] `update` (role changes): confirm NO session work needed (filter reads DB).
+    - [ ] `delete`: confirm NO session work needed (join filters deleted users).
 - [ ] `user/UserRepository.java`
-  - [ ] `selectMyByUid`: add `deleted_at IS NULL` (latent bug).
-  - [ ] add session queries or new session mapper file.
+    - [ ] `selectMyByUid`: add `deleted_at IS NULL` (latent bug).
+    - [ ] add session queries or new session mapper file.
 - [ ] `resources/application.yaml`
-  - [ ] remove `server.servlet.session.cookie` block (dead once Tomcat session unused).
-  - [ ] keep session timeout decision recorded somewhere if still relevant.
+    - [ ] remove `server.servlet.session.cookie` block (dead once Tomcat session unused).
+    - [ ] keep session timeout decision recorded somewhere if still relevant.
 - [ ] Frontend check
-  - [ ] login response sets cookie (no token in body).
-  - [ ] logout still `POST /api/auth/logout`, handles 204.
-  - [ ] password change triggers re-login / redirect per decision.
-  - [ ] 401 handling already exists? verify.
+    - [ ] login response sets cookie (no token in body).
+    - [ ] logout still `POST /api/auth/logout`, handles 204.
+    - [ ] password change triggers re-login / redirect per decision.
+    - [ ] 401 handling already exists? verify.
 
 ## Things that must NOT change
 
