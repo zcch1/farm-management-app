@@ -13,9 +13,9 @@ Goal: replace `HttpSession`-based Spring Security authentication with own opaque
 
 ## Decisions to make first
 
-- [ ] Session cookie name: reuse `SESSION_ID` or new name (old Tomcat cookie may shadow).
-- [ ] Session TTL / expiry: keep 1d or change.
-- [ ] Store token hash or raw token in DB.
+- [x] Session cookie name: reuse `SESSION_ID` or new name (old Tomcat cookie may shadow).
+- [x] Session TTL / expiry: keep 1d or change.
+- [x] Store token hash or raw token in DB.
 - [ ] Token generator: do NOT reuse `RandomId.get16()` (weak entropy).
 - [ ] Password change: invalidate all sessions including current, or keep current device alive.
 - [ ] Logout endpoint: keep Spring Security `.logout()` + custom handler, or plain controller endpoint.
@@ -24,9 +24,9 @@ Goal: replace `HttpSession`-based Spring Security authentication with own opaque
 
 ## New things to add
 
-- [ ] Flyway migration: create `sessions` table (id PK, user_id FK, created_at, expires_at).
-- [ ] Index on `sessions.user_id` (needed for kill-all / cleanup queries).
-- [ ] Session repository (insert / lookup-valid-with-user-join / delete-by-id / delete-by-user).
+- [x] Flyway migration: create `sessions` table (id PK, user_id FK, created_at, expires_at).
+- [-] Index on `sessions.user_id` (needed for kill-all / cleanup queries).
+- [x] Session repository (insert / lookup-valid-with-user-join / delete-by-id / delete-by-user).
 - [ ] Session service (create, validate, revoke, revoke-all-for-user).
 - [ ] Auth session filter: read cookie, validate, populate SecurityContext with fresh uid + role from DB.
 - [ ] Decide filter placement: after security-context load, before authorization filter.
@@ -39,11 +39,11 @@ Goal: replace `HttpSession`-based Spring Security authentication with own opaque
     - [ ] register auth session filter at correct position.
     - [ ] remove/replace `.logout(...)` HttpSession-based config (keep or replace with DB logout).
     - [ ] keep all other config: cors, csrf, authorizeHttpRequests, exceptionHandling, headers.
-- [ ] `auth/AuthController.java`
-    - [ ] `/api/auth/user/login`: drop old-session invalidation, drop SecurityContext setup/save, create DB session, set cookie.
-    - [ ] `/api/auth/console/login`: same changes, keep ROOT-only check.
-    - [ ] logout handling: revoke DB session + clear cookie (wherever it lives).
-    - [ ] login hygiene: delete/replace any existing session for incoming cookie (session fixation).
+- [x] `auth/AuthController.java`
+    - [x] `/api/auth/user/login`: drop old-session invalidation, drop SecurityContext setup/save, create DB session, set cookie.
+    - [x] `/api/auth/console/login`: same changes, keep ROOT-only check.
+    - [x] logout handling: revoke DB session + clear cookie (wherever it lives).
+    - [x] login hygiene: delete/replace any existing session for incoming cookie (session fixation).
 - [ ] `auth/AuthService.java`
     - [ ] login flow creates session (or controller calls session service).
     - [ ] logout helper / revocation hook if service-owned.
