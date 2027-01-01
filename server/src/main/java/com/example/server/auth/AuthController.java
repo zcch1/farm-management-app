@@ -3,12 +3,14 @@ package com.example.server.auth;
 import java.util.Arrays;
 
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.example.server.auth.model.dto.RequestAuthLogin;
 import com.example.server.user.model.dto.ResponseUser;
@@ -81,11 +83,18 @@ public class AuthController {
         HttpServletRequest req,
         HttpServletResponse res
     ) {
-        String sid = Arrays.stream(req.getCookies())
-            .filter(c -> c.getName() == "SESSION_ID")
-            .map(c -> c.getValue())
-            .toList()
-            .get(0);
+        Cookie[] cookies = req.getCookies();
+        if (cookies == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+        }
+
+        String sid = null;
+        for (Cookie c : cookies) {
+            if ("SESSION_ID".equals(c.getName())) {
+                sid = c.getValue();
+                break;
+            }
+        }
         serv.logout(sid);
 
         clearSessionId(res);

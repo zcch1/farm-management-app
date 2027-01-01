@@ -34,18 +34,18 @@ Goal: replace `HttpSession`-based Spring Security authentication with own opaque
 
 ## Places to touch
 
-- [ ] `config/SecurityConfig.java`
-    - [ ] switch session policy to stateless.
-    - [ ] register auth session filter at correct position.
-    - [ ] remove/replace `.logout(...)` HttpSession-based config (keep or replace with DB logout).
-    - [ ] keep all other config: cors, csrf, authorizeHttpRequests, exceptionHandling, headers.
+- [x] `config/SecurityConfig.java`
+    - [x] switch session policy to stateless.
+    - [x] register auth session filter at correct position.
+    - [x] remove/replace `.logout(...)` HttpSession-based config (keep or replace with DB logout).
+    - [x] keep all other config: cors, csrf, authorizeHttpRequests, exceptionHandling, headers.
 - [x] `auth/AuthController.java`
     - [x] `/api/auth/user/login`: drop old-session invalidation, drop SecurityContext setup/save, create DB session, set cookie.
     - [x] `/api/auth/console/login`: same changes, keep ROOT-only check.
     - [x] logout handling: revoke DB session + clear cookie (wherever it lives).
     - [x] login hygiene: delete/replace any existing session for incoming cookie (session fixation).
 - [ ] `auth/AuthService.java`
-    - [ ] login flow creates session (or controller calls session service).
+    - [x] login flow creates session (or controller calls session service).
     - [ ] logout helper / revocation hook if service-owned.
 - [ ] `user/UserController.java`
     - [ ] `patchPassword`: revoke session(s) per decision above; replace `SecurityContextLogoutHandler` usage; clear cookie if logging out.
