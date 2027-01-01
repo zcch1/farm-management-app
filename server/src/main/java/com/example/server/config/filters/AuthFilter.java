@@ -37,6 +37,8 @@ public class AuthFilter extends OncePerRequestFilter {
         return EXCEPTED_PATHS.contains(req.getServletPath());
     }
 
+    // TODO: why this seems been called for multiple times?
+    // TODO: wtf logout api responses 401?
     @Override
     protected void doFilterInternal(
         HttpServletRequest req,
