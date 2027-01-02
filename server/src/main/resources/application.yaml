@@ -24,15 +24,3 @@ mybatis:
     configuration:
         map-underscore-to-camel-case: true
         arg-name-based-constructor-auto-mapping: true
-
-server:
-    servlet:
-        session:
-            timeout: 1d
-            cookie:
-                name: SESSION_ID
-                http-only: true
-                # TODO: remember to turn this to true for SSL validation.
-                # secure: true
-                secure: false
-                same-site: lax

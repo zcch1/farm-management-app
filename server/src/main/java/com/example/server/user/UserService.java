@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.example.server.auth.AuthRepository;
 import com.example.server.common.model.dto.ResponsePage;
 import com.example.server.organization.OrganizationRepository;
 import com.example.server.user.model.User;
@@ -23,15 +24,18 @@ import com.example.server.utils.RandomId;
 public class UserService {
     private final UserRepository repo;
     private final OrganizationRepository orgRepo;
+    private final AuthRepository authRepo;
     private final PasswordEncoder passwordEncoder;
 
     public UserService(
         UserRepository repo,
         OrganizationRepository orgRepo,
+        AuthRepository authRepo,
         PasswordEncoder passwordEncoder
     ) {
         this.repo = repo;
         this.orgRepo = orgRepo;
+        this.authRepo = authRepo;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -156,6 +160,10 @@ public class UserService {
         if (body.role() == UserRole.ADMIN) {
             repo.updateRoleById(uid, UserRole.ADMIN);
             repo.updateOldAdminToUser(uid);
+            // Invalidate the logged in users because their roles are changed.
+            // So the behavoir should be like when a user's role is changed by ROOT,
+            // they have to log in again.
+            authRepo.deleteSessionByUserId(uid);
             return;
         }
 
@@ -183,11 +191,8 @@ public class UserService {
         return repo.updatePasswordById(uid, newPasswordHash);
     }
 
-    // public ResponseUser updateOrganization(String uid, String oid) {
-    //     return repo.updateOrganizationById(uid, oid);
-    // }
-
-    public void delete(String id) {
-        repo.deleteById(id);
+    public void delete(String uid) {
+        authRepo.deleteSessionByUserId(uid);
+        repo.deleteById(uid);
     }
 }
